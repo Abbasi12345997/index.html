@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClientRadar Pro</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#f1f5f9;color:#0f172a;padding-bottom:80px}
+  header{background:linear-gradient(135deg,#090d16,#1e293b,#064e3b);color:#fff;padding:18px 16px;border-radius:0 0 22px 22px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .brand{font-size:21px;font-weight:800}.brand span{color:#10b981}
+  .gps{background:rgba(16,185,129,.2);border:1px solid #10b981;color:#6ee7b7;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .box{background:rgba(255,255,255,.08);padding:10px;border-radius:12px}
+  .lbl{font-size:11px;color:#94a3b8}.val{font-size:17px;font-weight:800;margin-top:2px}.green{color:#34d399}
+  .row{display:flex;gap:8px}
+  input,select{padding:10px 12px;border-radius:10px;border:none;font-size:13px}
+  input{flex:1}
+  .tabs{display:flex;background:#e2e8f0;margin:12px 16px;padding:4px;border-radius:12px}
+  .tab{flex:1;padding:9px;border:none;background:transparent;border-radius:9px;font-size:13px;font-weight:700;color:#475569}
+  .tab.active{background:#fff;color:#0f172a;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+  .feed{padding:0 16px}
+  .card{background:#fff;border-radius:14px;padding:15px;margin-bottom:12px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .ctop{display:flex;justify-content:space-between;margin-bottom:8px}
+  .bname{font-size:16px;font-weight:800}.barea{font-size:12px;color:#64748b}
+  .dist{background:#ecfdf5;color:#059669;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;height:fit-content}
+  .need{background:#f8fafc;border-left:3px solid #10b981;padding:9px;border-radius:6px;font-size:13px;margin-bottom:10px;line-height:1.4}
+  .cbot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:9px}
+  .price{font-size:15px;font-weight:800}
+  .btn{background:#10b981;color:#fff;border:none;padding:9px 14px;border-radius:9px;font-size:13px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">Client<span>Radar</span> PRO</div>
+    <button class="gps" onclick="getGPS()">📍 Live GPS</button>
+  </div>
+  <div class="stats">
+    <div class="box"><div class="lbl">NEARBY LEADS</div><div class="val" id="cnt">4 Leads</div></div>
+    <div class="box"><div class="lbl">EST. EARNINGS</div><div class="val green" id="earn">Rs. 72,000</div></div>
+  </div>
+  <div id="loc" style="font-size:12px;color:#cbd5e1;margin-bottom:8px">📍 Gulshan-e-Iqbal & Scheme 33, Karachi</div>
+  <div class="row">
+    <input type="text" id="q" placeholder="Search clinic, restaurant, website..." onkeyup="draw()">
+    <select id="cat" onchange="draw()">
+      <option value="All">All Services</option>
+      <option value="Website">Website & App</option>
+      <option value="Reels">Reels & Video</option>
+      <option value="Ads">Social Ads</option>
+    </select>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" id="t1" onclick="setTab('live')">🔥 Live Client Requests</button>
+  <button class="tab" id="t2" onclick="setTab('radar')">🏪 Unserved Businesses</button>
+</div>
+
+<div class="feed" id="leadsFeed"></div>
+
+<script>
+let uLat=24.9180, uLon=67.0971, curTab='live';
+const data=[
+  {type:'live',biz:'Hijri Specialist Dental Clinic',srv:'Website',area:'Scheme 33, Karachi',lat:24.941,lon:67.143,rs:20000,wa:'923001112233',txt:'Need clinic website with WhatsApp appointment booking.'},
+  {type:'live',biz:'Karachi Broast & Grill',srv:'Reels',area:'Abul Hasan Ispahani Rd',lat:24.935,lon:67.128,rs:15000,wa:'923002223344',txt:'Need 8 promotional food Reels for Instagram & TikTok.'},
+  {type:'live',biz:'Royal Estate & Builders',srv:'Ads',area:'Gulshan Block 7',lat:24.921,lon:67.102,rs:25000,wa:'923003334455',txt:'Looking for Facebook & Instagram lead ads expert.'},
+  {type:'radar',biz:'Al-Falah Fitness Gym',srv:'Ads',area:'Gulshan-e-Iqbal Block 4',lat:24.915,lon:67.095,rs:12000,wa:'923004445566',txt:'Busy local gym with NO Instagram page. Easy monthly pitch!'},
+  {type:'radar',biz:'Korangi Hardware Mart',srv:'Website',area:'Korangi No. 4',lat:24.841,lon:67.124,rs:20000,wa:'923005556677',txt:'Wholesale shop with zero online catalog website.'}
+];
+function km(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return(R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z))).toFixed(1)}
+function getGPS(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{uLat=p.coords.latitude;uLon=p.coords.longitude;document.getElementById('loc').innerText='📍 Live GPS Active';draw()})}
+function setTab(t){curTab=t;document.getElementById('t1').classList.toggle('active',t==='live');document.getElementById('t2').classList.toggle('active',t==='radar');draw()}
+function draw(){
+  const s=document.getElementById('q').value.toLowerCase(),c=document.getElementById('cat').value,f=document.getElementById('leadsFeed');
+  f.innerHTML='';let tot=0;
+  const list=data.filter(i=>i.type===curTab&&(c==='All'||i.srv===c)&&(i.biz.toLowerCase().includes(s)||i.txt.toLowerCase().includes(s)));
+  list.forEach(i=>{
+    tot+=i.rs;
+    const msg=encodeURIComponent(`Assalam-o-Alaikum ${i.biz}! I am a local digital creator near ${i.area} and can help with ${i.srv}.`);
+    f.innerHTML+=`<div class="card"><div class="ctop"><div><div class="bname">${i.biz}</div><div class="barea">${i.area}</div></div><div class="dist">📍 ${km(uLat,uLon,i.lat,i.lon)} km</div></div><div class="need"><b>Need: ${i.srv}</b><br>${i.txt}</div><div class="cbot"><div><div class="lbl">Budget</div><div class="price">Rs. ${i.rs.toLocaleString()}</div></div><a class="btn" href="https://wa.me{i.wa}?text=${msg}" target="_blank">💬 WhatsApp Pitch</a></div></div>`;
+  });
+  document.getElementById('cnt').innerText=list.length+' Leads';
+  document.getElementById('earn').innerText='Rs. '+tot.toLocaleString();
+}
+draw();
+</script>
+</body>
+</html>
