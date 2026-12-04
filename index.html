@@ -156,3 +156,68 @@ function formatMoney(pkr){
 
 function km(a,b,c,d){
   const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
+  return Math.round(R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z)));
+}
+function setStatusFilter(st){
+  statusFilter = st;
+  ['All','New','Contacted','Closed'].forEach(k=>{
+    document.getElementById('chip-'+k).classList.toggle('active', k===st);
+    document.getElementById('nav-'+k).classList.toggle('active', k===st);
+  });
+  draw();
+}
+function openAddModal(){document.getElementById('addModal').classList.add('open')}
+function closeAddModal(){document.getElementById('addModal').classList.remove('open')}
+function saveLead(){
+  const biz = document.getElementById('mBiz').value.trim();
+  const area = document.getElementById('mArea').value.trim();
+  const rs = parseInt(document.getElementById('mRs').value) || 15000;
+  const wa = document.getElementById('mWa').value.replace(/[^0-9]/g,'');
+  const txt = document.getElementById('mTxt').value.trim() || 'Interested in digital services.';
+  if(!biz || !area || !wa){alert('Please fill Business Name, City/Area, and WhatsApp Number.');return;}
+  data.unshift({id:Date.now(),scope:document.getElementById('mScope').value,status:document.getElementById('mStatus').value,biz,srv:document.getElementById('mSrv').value,area,lat:uLat,lon:uLon,rs,wa,txt});
+  persist();
+  ['mBiz','mArea','mRs','mWa','mTxt'].forEach(id=>document.getElementById(id).value='');
+  closeAddModal();
+  draw();
+}
+function setLeadStatus(id, newStatus){
+  const item = data.find(i=>i.id===id);
+  if(item){item.status = newStatus;persist();draw();}
+}
+function deleteLead(id){
+  if(confirm('Delete this client?')){data = data.filter(item => item.id !== id);persist();draw();}
+}
+function draw(){
+  const s = document.getElementById('q').value.toLowerCase();
+  const c = document.getElementById('cat').value;
+  const sc = document.getElementById('scopeFilter').value;
+  const f = document.getElementById('leadsFeed');
+  f.innerHTML = '';
+  let newCount = 0, contactedCount = 0, closedRev = 0;
+  data.forEach(i=>{
+    if(i.status === 'New') newCount++;
+    if(i.status === 'Contacted') contactedCount++;
+    if(i.status === 'Closed') closedRev += i.rs;
+  });
+  const list = data.filter(i=>
+    (statusFilter === 'All' || i.status === statusFilter) &&
+    (sc === 'All' || i.scope === sc) &&
+    (c === 'All' || i.srv === c) &&
+    (i.biz.toLowerCase().includes(s) || i.txt.toLowerCase().includes(s) || i.area.toLowerCase().includes(s) || i.wa.includes(s))
+  );
+  if(list.length === 0){
+    f.innerHTML = '<div class="card" style="text-align:center;color:#64748b">No clients found. Tap "+ Add Client" to add one!</div>';
+  }
+  list.forEach(i=>{
+    const msg = encodeURIComponent(`Hello ${i.biz}! I am a digital service provider and can help you with ${i.srv} in ${i.area}.`);
+    f.innerHTML += `<div class="card"><div class="ctop"><div><div class="bname">${i.biz}</div><div class="barea">${i.area} • +${i.wa}</div></div><div class="badges"><span class="scope-tag">${i.scope}</span><span class="dist">${km(uLat,uLon,i.lat,i.lon)} km</span></div></div><div class="status-row"><button class="st-btn ${i.status==='New'?'active-New':''}" onclick="setLeadStatus(${i.id},'New')">New</button><button class="st-btn ${i.status==='Contacted'?'active-Contacted':''}" onclick="setLeadStatus(${i.id},'Contacted')">Contacted</button><button class="st-btn ${i.status==='Closed'?'active-Closed':''}" onclick="setLeadStatus(${i.id},'Closed')">Closed</button></div><div class="need"><b>Service: ${i.srv}</b><br>${i.txt}</div><div class="cbot"><div><div class="lbl">Deal Value</div><div class="price">${formatMoney(i.rs)}</div></div><div class="btn-group"><button class="del-btn" onclick="deleteLead(${i.id})">Delete</button><a class="btn" href="https://wa.me{i.wa}?text=${msg}" target="_blank">WhatsApp</a></div></div></div>`;
+  });
+  document.getElementById('newCnt').innerText = newCount;
+  document.getElementById('contactedCnt').innerText = contactedCount;
+  document.getElementById('wonEarn').innerText = formatMoney(closedRev);
+}
+draw();
+</script>
+</body>
+</html>
