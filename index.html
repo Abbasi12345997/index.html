@@ -158,5 +158,246 @@
     <input type="text" id="mBiz" placeholder="Business / Client Name *">
     <select id="mSrv">
       <option value="Website">Website & App</option>
+      <option value="Reels">Reels & Video</option>
+      <option value="Ads">Social Ads</option>
+    </select>
+    <input type="text" id="mArea" placeholder="Area / Block (e.g. Gulshan Block 13-D, Bahadurabad)">
+    <input type="number" id="mRs" placeholder="Deal Budget in PKR (e.g. 25000)">
+    <input type="tel" id="mWa" placeholder="WhatsApp Number (03001234567)">
+    <select id="mStatus">
+      <option value="New">Status: New</option>
+      <option value="Contacted">Status: Contacted</option>
+      <option value="Closed">Status: Closed</option>
+    </select>
+    <textarea id="mTxt" rows="2" placeholder="Project details or notes..."></textarea>
+    <button class="btn" style="justify-content:center;padding:11px" onclick="saveLead()">Save Client</button>
+  </div>
+</div>
 
+<script>
+var STORAGE_KEY = 'clientradar_live_v4';
+var USD_RATE = 278;
+var uLat = 24.9180, uLon = 67.0971;
+var statusFilter = 'All', currency = 'PKR';
+
+var KARACHI_AREAS = {
+  'gulshan block 1':[24.9285,67.0920],'gulshan block 2':[24.9250,67.0865],
+  'gulshan block 3':[24.9215,67.0910],'gulshan block 4':[24.9295,67.1030],
+  'gulshan block 5':[24.9230,67.1060],'gulshan block 6':[24.9185,67.1045],
+  'gulshan block 7':[24.9140,67.1010],'gulshan block 10':[24.9090,67.0920],
+  'gulshan block 11':[24.9125,67.0840],'gulshan block 13':[24.9045,67.0815],
+  '13-d':[24.9035,67.0790],'gulshan':[24.9175,67.0970],'nipa':[24.9178,67.0971],
+  'johar':[24.9160,67.1260],'gulistan-e-johar':[24.9160,67.1260],
+  'scheme 33':[24.9480,67.1450],'bahadurabad':[24.8825,67.0685],
+  'tariq road':[24.8715,67.0585],'pechs':[24.8650,67.0620],'nursery':[24.8595,67.0645],
+  'saddar':[24.8555,67.0285],'clifton':[24.8138,67.0300],'dha':[24.8050,67.0650],
+  'defence':[24.8050,67.0650],'north nazimabad':[24.9370,67.0420],
+  'nazimabad':[24.9110,67.0320],'fb area':[24.9310,67.0660],
+  'federal b area':[24.9310,67.0660],'liaquatabad':[24.9010,67.0470],
+  'korangi':[24.8350,67.1320],'malir':[24.8930,67.2020]
+};
+
+function resolveCoords(areaText, scope) {
+  if (!areaText) return [uLat + 0.012, uLon + 0.012];
+  var lower = areaText.toLowerCase();
+  for (var key in KARACHI_AREAS) {
+    if (lower.indexOf(key) !== -1) {
+      var jitter = ((areaText.length % 7) - 3) * 0.0022;
+      return [KARACHI_AREAS[key][0] + jitter, KARACHI_AREAS[key][1] + jitter];
+    }
+  }
+  if (scope === 'National') return [31.5204, 74.3587];
+  if (scope === 'International') return [40.7128, -74.0060];
+  return [24.8900, 67.0700];
+}
+
+function calcDistKm(lat1, lon1, lat2, lon2) {
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.pow(Math.sin(dLat / 2), 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.pow(Math.sin(dLon / 2), 2);
+  var d = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return d < 1 ? d.toFixed(2) : d.toFixed(1);
+}
+
+function formatWhatsAppUrl(rawPhone, bizName) {
+  if (!rawPhone) return '';
+  var digits = String(rawPhone).replace(/\D/g, '');
+  if (digits.indexOf('03') === 0 && digits.length === 11) digits = '92' + digits.substring(1);
+  else if (digits.indexOf('3') === 0 && digits.length === 10) digits = '92' + digits;
+  var msg = encodeURIComponent('Assalam-o-Alaikum ' + bizName + ', I am contacting you regarding digital growth & video/web services.');
+  return 'https://wa.me' + digits + '?text=' + msg;
+}
+
+var defaultLeads = [
+  {id:1,scope:'Local',status:'New',biz:'Hijri Specialist Dental Clinic',srv:'Website',area:'Scheme 33, Karachi',rs:35000,wa:'03001234567',txt:'Needs appointment booking website & local SEO',lat:24.9480,lon:67.1450},
+  {id:2,scope:'Local',status:'Contacted',biz:'Al-Madina Bakers & Sweets',srv:'Reels',area:'Gulshan Block 13-D, Karachi',rs:20000,wa:'923212345678',txt:'Monthly 12 Instagram & TikTok food reels',lat:24.9035,lon:67.0790},
+  {id:3,scope:'Local',status:'New',biz:'Bahadurabad Fashion Studio',srv:'Ads',area:'Bahadurabad, Karachi',rs:45000,wa:'03331234567',txt:'Facebook & Instagram festive collection lead ads',lat:24.8825,lon:67.0685}
+];
+
+function loadAllSavedLeads() {
+  var keys = ['clientradar_live_v4', 'clientradar_hybrid_v5', 'clientradar_live_v3'];
+  var merged = [], seen = {};
+  for (var i = 0; i < keys.length; i++) {
+    try {
+      var raw = localStorage.getItem(keys[i]);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          for (var j = 0; j < arr.length; j++) {
+            if (arr[j] && arr[j].biz && !seen[arr[j].biz]) {
+              seen[arr[j].biz] = true;
+              merged.push(arr[j]);
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  return merged.length > 0 ? merged : defaultLeads;
+}
+
+var leads = loadAllSavedLeads();
+
+function saveStorage() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(leads)); } catch (e) {}
+}
+
+function backupData() {
+  var dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(leads));
+  var a = document.createElement('a');
+  a.setAttribute('href', dataStr);
+  a.setAttribute('download', 'ClientRadar_Backup.json');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function detectGPS() {
+  var st = document.getElementById('gpsStatus');
+  if (!st) return;
+  if (!navigator.geolocation) { st.textContent = '📍 GPS: Gulshan NIPA'; return; }
+  st.textContent = '📍 Locating GPS...';
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      uLat = pos.coords.latitude;
+      uLon = pos.coords.longitude;
+      st.textContent = '📍 Live GPS: ' + uLat.toFixed(4) + ', ' + uLon.toFixed(4);
+      draw();
+    },
+    function() { st.textContent = '📍 GPS: Gulshan-e-Iqbal'; draw(); },
+    {enableHighAccuracy: true, timeout: 6000}
+  );
+}
+
+function toggleCurrency() {
+  currency = currency === 'PKR' ? 'USD' : 'PKR';
+  document.getElementById('currBtn').textContent = currency;
+  draw();
+}
+
+function formatMoney(rs) {
+  var val = Number(rs) || 0;
+  return currency === 'PKR' ? 'Rs. ' + val.toLocaleString() : '$' + Math.round(val / USD_RATE).toLocaleString();
+}
+
+function setStatusFilter(st) {
+  statusFilter = st;
+  var list = ['All','New','Contacted','Closed'];
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    var c = document.getElementById('chip-' + s);
+    if (c) c.className = 'st-chip' + (s === st ? ' active' : '');
+    var n = document.getElementById('nav-' + s);
+    if (n) n.className = 'bnav-btn' + (s === st ? ' active' : '');
+  }
+  draw();
+}
+
+function switchMode(mode) {
+  document.getElementById('offlineSection').style.display = mode === 'offline' ? 'block' : 'none';
+  document.getElementById('onlineSection').style.display = mode === 'online' ? 'block' : 'none';
+  document.getElementById('tab-offline').className = 'mode-btn' + (mode === 'offline' ? ' active' : '');
+  document.getElementById('tab-online').className = 'mode-btn' + (mode === 'online' ? ' active' : '');
+  if (mode === 'online') {
+    ['All','New','Contacted'].forEach(function(s) {
+      var el = document.getElementById('nav-' + s);
+      if (el) el.className = 'bnav-btn';
+    });
+    document.getElementById('nav-online').className = 'bnav-btn active';
+  }
+}
+
+function updateLeadStatus(id, newStatus) {
+  for (var i = 0; i < leads.length; i++) {
+    if (leads[i].id === id) { leads[i].status = newStatus; break; }
+  }
+  saveStorage();
+  draw();
+}
+
+function deleteLead(id) {
+  if (!confirm('Delete this client?')) return;
+  leads = leads.filter(function(l) { return l.id !== id; });
+  saveStorage();
+  draw();
+}
+
+function draw() {
+  var scopeVal = document.getElementById('scopeFilter').value;
+  var catVal = document.getElementById('cat').value;
+  var maxKm = parseFloat(document.getElementById('radiusFilter').value);
+  var query = document.getElementById('q').value.toLowerCase().trim();
+
+  var newCount = 0, contactedCount = 0, wonTotal = 0, enriched = [];
+  for (var i = 0; i < leads.length; i++) {
+    var l = leads[i];
+    if (l.status === 'New') newCount++;
+    if (l.status === 'Contacted') contactedCount++;
+    if (l.status === 'Closed') wonTotal += (Number(l.rs) || 0);
+    var coords = resolveCoords(l.area, l.scope);
+    var dist = parseFloat(calcDistKm(uLat, uLon, coords[0], coords[1]));
+    var copy = {};
+    for (var k in l) copy[k] = l[k];
+    copy.dist = dist;
+    enriched.push(copy);
+  }
+
+  document.getElementById('newCnt').textContent = newCount;
+  document.getElementById('contactedCnt').textContent = contactedCount;
+  document.getElementById('wonEarn').textContent = formatMoney(wonTotal);
+
+  enriched.sort(function(a, b) { return a.dist - b.dist; });
+
+  var filtered = enriched.filter(function(item) {
+    if (statusFilter !== 'All' && item.status !== statusFilter) return false;
+    if (scopeVal !== 'All' && item.scope !== scopeVal) return false;
+    if (catVal !== 'All' && item.srv !== catVal) return false;
+    if (item.dist > maxKm) return false;
+    var hay = (item.biz + ' ' + item.area + ' ' + item.wa + ' ' + item.txt).toLowerCase();
+    if (query && hay.indexOf(query) === -1) return false;
+    return true;
+  });
+
+  var feed = document.getElementById('leadsFeed');
+  if (filtered.length === 0) {
+    feed.innerHTML = '<div class="empty">No clients match this filter.<br>Select "All Dist" or tap "+ Add".</div>';
+    return;
+  }
+
+  var html = '';
+  for (var m = 0; m < filtered.length; m++) {
+    var c = filtered[m];
+    var waUrl = formatWhatsAppUrl(c.wa, c.biz);
+    var stBtns = ['New','Contacted','Closed'].map(function(stName) {
+      var activeCls = c.status === stName ? ' active-' + stName : '';
+      return '<button class="st-btn' + activeCls + '" onclick="updateLeadStatus(' + c.id + ',\'' + stName + '\')">' + stName + '</button>';
+    }).join('');
+
+    html += '<div class="card">' +
+      '<div class="ctop">' +
+        '<div><div class="bname">' + c.biz + '</div><div class="barea">📍 ' + c.area + ' • ' + c.srv + '</div></div>' +
+ 
  
