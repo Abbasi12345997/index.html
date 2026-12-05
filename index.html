@@ -3,50 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClientRadar Pro — Full Working CRM</title>
+<title>ClientRadar Pro — Hybrid GPS CRM</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
   body{background:#f1f5f9;color:#0f172a;padding-bottom:90px}
   header{background:linear-gradient(135deg,#090d16,#1e293b,#064e3b);color:#fff;padding:18px 16px;border-radius:0 0 24px 24px}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
   .brand{font-size:21px;font-weight:800}.brand span{color:#10b981}
   .actions{display:flex;gap:6px}
-  .pill{background:rgba(16,185,129,.2);border:1px solid #10b981;color:#6ee7b7;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+  .pill{background:rgba(16,185,129,.2);border:1px solid #10b981;color:#6ee7b7;padding:7px 11px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer}
   .add-btn{background:#10b981;color:#fff;border:none}
+  .gps-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);padding:7px 12px;border-radius:10px;font-size:11px;color:#a7f3d0;margin-bottom:12px}
+  .gps-btn{background:#059669;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
   .box{background:rgba(255,255,255,.08);padding:10px;border-radius:12px}
   .lbl{font-size:10px;color:#94a3b8;text-transform:uppercase}.val{font-size:15px;font-weight:800;margin-top:2px}.green{color:#34d399}.gold{color:#fbbf24}
-  .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-  input,select,textarea{padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;width:100%}
+  .filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+  input,select,textarea{padding:9px 10px;border-radius:10px;border:1px solid #cbd5e1;font-size:12px;width:100%}
   .filters select,.search-bar{border:none}
-  .status-bar{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto}
-  .st-chip{padding:7px 14px;border-radius:20px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#475569;cursor:pointer;white-space:nowrap}
+  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}
+  .mode-btn{padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:800;color:#475569;cursor:pointer;text-align:center}
+  .mode-btn.active{background:#064e3b;color:#fff;border-color:#064e3b}
+  .status-bar{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
+  .st-chip{padding:7px 13px;border-radius:20px;border:1px solid #cbd5e1;background:#fff;font-size:11px;font-weight:700;color:#475569;cursor:pointer;white-space:nowrap}
   .st-chip.active{background:#0f172a;color:#fff;border-color:#0f172a}
   .feed{padding:12px 16px}
+  .radar-box{background:#fff;padding:14px;border-radius:14px;border:1px solid #cbd5e1;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
   .card{background:#fff;border-radius:14px;padding:15px;margin-bottom:12px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-  .ctop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
-  .bname{font-size:16px;font-weight:800}.barea{font-size:12px;color:#64748b;margin-top:2px}
-  .badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-  .dist{background:#ecfdf5;color:#059669;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px}
+  .ctop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px}
+  .bname{font-size:15px;font-weight:800}.barea{font-size:12px;color:#64748b;margin-top:2px}
+  .badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+  .dist{background:#ecfdf5;color:#059669;font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid #a7f3d0}
   .scope-tag{background:#eff6ff;color:#2563eb;font-size:10px;font-weight:700;padding:4px 7px;border-radius:8px}
   .status-row{display:flex;gap:6px;margin-bottom:10px}
   .st-btn{flex:1;padding:6px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;font-size:11px;font-weight:700;color:#64748b;cursor:pointer}
   .st-btn.active-New{background:#fef3c7;color:#b45309;border-color:#f59e0b}
   .st-btn.active-Contacted{background:#e0e7ff;color:#3730a3;border-color:#6366f1}
   .st-btn.active-Closed{background:#dcfce7;color:#15803d;border-color:#22c55e}
-  .need{background:#f8fafc;border-left:3px solid #10b981;padding:9px;border-radius:6px;font-size:13px;margin-bottom:10px;line-height:1.4}
+  .need{background:#f8fafc;border-left:3px solid #10b981;padding:9px;border-radius:6px;font-size:12px;margin-bottom:10px;line-height:1.4}
   .cbot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:9px}
-  .price{font-size:15px;font-weight:800}
+  .price{font-size:14px;font-weight:800}
   .btn-group{display:flex;gap:6px;align-items:center}
-  .btn{background:#10b981;color:#fff;border:none;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
+  .btn{background:#10b981;color:#fff;border:none;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .call-btn{background:#2563eb}
   .del-btn{background:#fee2e2;color:#dc2626;border:none;padding:8px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
   .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;padding:8px 4px;z-index:50}
   .bnav-btn{flex:1;background:none;border:none;font-size:11px;font-weight:700;color:#64748b;padding:6px 2px;cursor:pointer}
   .bnav-btn.active{color:#10b981}
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);padding:16px;align-items:center;justify-content:center;z-index:100}
   .modal.open{display:flex}
-  .mbox{background:#fff;padding:18px;border-radius:16px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow-y:auto}
+  .mbox{background:#fff;padding:18px;border-radius:16px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:9px;max-height:90vh;overflow-y:auto}
   .mhead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}
+  .empty{text-align:center;padding:30px 15px;color:#64748b;font-size:13px}
 </style>
 </head>
 <body>
@@ -58,166 +66,95 @@
       <button class="pill add-btn" onclick="openAddModal()">+ Add Client</button>
     </div>
   </div>
+  <div class="gps-bar">
+    <span id="gpsStatus">📍 GPS: Gulshan-e-Iqbal (Default)</span>
+    <button class="gps-btn" onclick="detectGPS()">Refresh Live GPS</button>
+  </div>
   <div class="stats">
     <div class="box"><div class="lbl">New Leads</div><div class="val" id="newCnt">0</div></div>
     <div class="box"><div class="lbl">Contacted</div><div class="val green" id="contactedCnt">0</div></div>
     <div class="box"><div class="lbl">Closed Revenue</div><div class="val gold" id="wonEarn">Rs. 0</div></div>
   </div>
   <div class="filters">
+    <select id="radiusFilter" onchange="draw()">
+      <option value="9999">Radar: All Dist</option>
+      <option value="2">Within 2 km</option>
+      <option value="5">Within 5 km</option>
+      <option value="10">Within 10 km</option>
+      <option value="20">Within 20 km</option>
+    </select>
     <select id="scopeFilter" onchange="draw()">
-      <option value="All">All Regions (Global)</option>
-      <option value="Local">Local (Karachi)</option>
-      <option value="National">National (Pakistan)</option>
-      <option value="International">International</option>
+      <option value="All">All Regions</option>
+      <option value="Local">Karachi</option>
+      <option value="National">Pakistan</option>
+      <option value="International">Global</option>
     </select>
     <select id="cat" onchange="draw()">
       <option value="All">All Services</option>
-      <option value="Website">Website & App</option>
-      <option value="Reels">Reels & Video</option>
+      <option value="Website">Website/App</option>
+      <option value="Reels">Reels/Video</option>
       <option value="Ads">Social Ads</option>
     </select>
   </div>
-  <input type="text" class="search-bar" id="q" placeholder="Search client, city, or WhatsApp..." oninput="draw()">
+  <input type="text" class="search-bar" id="q" placeholder="Search client, block, area, or WhatsApp..." oninput="draw()">
 </header>
 
-<div class="status-bar">
-  <button class="st-chip active" id="chip-All" onclick="setStatusFilter('All')">All Clients</button>
-  <button class="st-chip" id="chip-New" onclick="setStatusFilter('New')">New Leads</button>
-  <button class="st-chip" id="chip-Contacted" onclick="setStatusFilter('Contacted')">Contacted Persons</button>
-  <button class="st-chip" id="chip-Closed" onclick="setStatusFilter('Closed')">Closed Deals</button>
+<div class="mode-tabs">
+  <button class="mode-btn active" id="tab-offline" onclick="switchMode('offline')">📡 Offline CRM Radar</button>
+  <button class="mode-btn" id="tab-online" onclick="switchMode('online')">🌐 Live Nearby Finder</button>
 </div>
 
-<div class="feed" id="leadsFeed"></div>
+<div id="offlineSection">
+  <div class="status-bar">
+    <button class="st-chip active" id="chip-All" onclick="setStatusFilter('All')">All Clients</button>
+    <button class="st-chip" id="chip-New" onclick="setStatusFilter('New')">New Leads</button>
+    <button class="st-chip" id="chip-Contacted" onclick="setStatusFilter('Contacted')">Contacted</button>
+    <button class="st-chip" id="chip-Closed" onclick="setStatusFilter('Closed')">Closed Deals</button>
+  </div>
+  <div class="feed" id="leadsFeed"></div>
+</div>
+
+<div id="onlineSection" style="display:none">
+  <div class="feed">
+    <div class="radar-box">
+      <div style="font-weight:800;font-size:14px">🔍 Find Real Businesses Near You (Internet Required)</div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px">
+        <select id="osmType">
+          <option value="clinic">Clinics & Hospitals</option>
+          <option value="pharmacy">Pharmacies / Medical</option>
+          <option value="restaurant">Restaurants & Cafes</option>
+          <option value="school">Schools & Academies</option>
+          <option value="clothes">Garments & Boutiques</option>
+          <option value="supermarket">Supermarkets & Marts</option>
+          <option value="gym">Gyms & Fitness</option>
+        </select>
+        <select id="osmRadius">
+          <option value="1500">1.5 km</option>
+          <option value="3000" selected>3 km</option>
+          <option value="5000">5 km</option>
+        </select>
+      </div>
+      <button class="btn" style="justify-content:center;padding:11px" onclick="scanNearbyOnline()">📡 Scan Radar Now</button>
+    </div>
+    <div id="onlineResults"></div>
+  </div>
+</div>
 
 <div class="bottom-nav">
-  <button class="bnav-btn active" id="nav-All" onclick="setStatusFilter('All')">All Leads</button>
-  <button class="bnav-btn" id="nav-New" onclick="setStatusFilter('New')">New</button>
-  <button class="bnav-btn" id="nav-Contacted" onclick="setStatusFilter('Contacted')">Contacted</button>
-  <button class="bnav-btn" id="nav-Closed" onclick="setStatusFilter('Closed')">Closed</button>
+  <button class="bnav-btn active" id="nav-All" onclick="switchMode('offline');setStatusFilter('All')">All Leads</button>
+  <button class="bnav-btn" id="nav-New" onclick="switchMode('offline');setStatusFilter('New')">New</button>
+  <button class="bnav-btn" id="nav-Contacted" onclick="switchMode('offline');setStatusFilter('Contacted')">Contacted</button>
+  <button class="bnav-btn" id="nav-online" onclick="switchMode('online')">Live Radar</button>
 </div>
 
 <div class="modal" id="addModal">
   <div class="mbox">
-    <div class="mhead"><span>Add New Client</span><span style="cursor:pointer;padding:4px 8px" onclick="closeAddModal()">X</span></div>
+    <div class="mhead"><span>Add New Client</span><span style="cursor:pointer;padding:4px 8px" onclick="closeAddModal()">✕</span></div>
     <select id="mScope">
       <option value="Local">Local (Karachi)</option>
       <option value="National">National (Pakistan)</option>
       <option value="International">International</option>
     </select>
-    <input type="text" id="mBiz" placeholder="Business / Client Name">
+    <input type="text" id="mBiz" placeholder="Business / Client Name *">
     <select id="mSrv">
       <option value="Website">Website & App</option>
-      <option value="Reels">Reels & Video</option>
-      <option value="Ads">Social Ads</option>
-    </select>
-    <input type="text" id="mArea" placeholder="City / Area (e.g. Gulistan-e-Johar, Karachi)">
-    <input type="number" id="mRs" placeholder="Deal Budget in PKR (e.g. 25000)">
-    <input type="tel" id="mWa" placeholder="WhatsApp Number (923001234567)">
-    <select id="mStatus">
-      <option value="New">Status: New</option>
-      <option value="Contacted">Status: Contacted</option>
-      <option value="Closed">Status: Closed</option>
-    </select>
-    <textarea id="mTxt" rows="2" placeholder="Project details or notes..."></textarea>
-    <button class="btn" style="text-align:center;padding:12px" onclick="saveLead()">Save Client</button>
-  </div>
-</div>
-
-<script>
-const STORAGE_KEY = 'clientradar_live_v4';
-const USD_RATE = 278;
-let uLat = 24.9180, uLon = 67.1260, statusFilter = 'All', currency = 'PKR';
-
-const defaultLeads = [
-  {id:1,scope:'Local',status:'New',biz:'Hijri Specialist Dental Clinic',srv:'Website',area:'Scheme 33, Karachi',lat:24.941,lon:67.143,rs:20000,wa:'923001112233',txt:'Need clinic website with WhatsApp appointment booking.'},
-  {id:2,scope:'Local',status:'Contacted',biz:'Karachi Broast & Grill',srv:'Reels',area:'Abul Hasan Ispahani Rd, Karachi',lat:24.935,lon:67.128,rs:15000,wa:'923002223344',txt:'Sent sample reels on WhatsApp. Follow up tomorrow.'},
-  {id:3,scope:'Local',status:'New',biz:'Royal Estate & Builders',srv:'Ads',area:'Gulshan-e-Iqbal Block 7, Karachi',lat:24.921,lon:67.102,rs:25000,wa:'923003334455',txt:'Looking for Facebook & Instagram lead generation ads.'},
-  {id:4,scope:'National',status:'Closed',biz:'Lahore Gourmet Kitchen',srv:'Ads',area:'Gulberg III, Lahore',lat:31.520,lon:74.358,rs:35000,wa:'923007778899',txt:'Deal closed! Monthly Meta ads package active.'},
-  {id:5,scope:'International',status:'Contacted',biz:'Al-Barsha Auto Care',srv:'Website',area:'Dubai, UAE',lat:25.118,lon:55.200,rs:95000,wa:'971501234567',txt:'Discussed booking website & Google Maps SEO.'},
-  {id:6,scope:'Local',status:'New',biz:'Al-Falah Fitness Gym',srv:'Ads',area:'Gulistan-e-Johar, Karachi',lat:24.918,lon:67.126,rs:12000,wa:'923004445566',txt:'Busy local gym with no Instagram page.'}
-];
-
-let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultLeads;
-
-function persist(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-function toggleCurrency(){
-  currency = currency === 'PKR' ? 'USD' : 'PKR';
-  document.getElementById('currBtn').innerText = currency === 'PKR' ? 'PKR (Rs.)' : 'USD ($)';
-  draw();
-}
-
-function formatMoney(pkr){
-  if(currency === 'PKR') return 'Rs. ' + pkr.toLocaleString();
-  return '$' + Math.round(pkr / USD_RATE).toLocaleString();
-}
-
-function km(a,b,c,d){
-  const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
-  return Math.round(R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z)));
-}
-function setStatusFilter(st){
-  statusFilter = st;
-  ['All','New','Contacted','Closed'].forEach(k=>{
-    document.getElementById('chip-'+k).classList.toggle('active', k===st);
-    document.getElementById('nav-'+k).classList.toggle('active', k===st);
-  });
-  draw();
-}
-function openAddModal(){document.getElementById('addModal').classList.add('open')}
-function closeAddModal(){document.getElementById('addModal').classList.remove('open')}
-function saveLead(){
-  const biz = document.getElementById('mBiz').value.trim();
-  const area = document.getElementById('mArea').value.trim();
-  const rs = parseInt(document.getElementById('mRs').value) || 15000;
-  const wa = document.getElementById('mWa').value.replace(/[^0-9]/g,'');
-  const txt = document.getElementById('mTxt').value.trim() || 'Interested in digital services.';
-  if(!biz || !area || !wa){alert('Please fill Business Name, City/Area, and WhatsApp Number.');return;}
-  data.unshift({id:Date.now(),scope:document.getElementById('mScope').value,status:document.getElementById('mStatus').value,biz,srv:document.getElementById('mSrv').value,area,lat:uLat,lon:uLon,rs,wa,txt});
-  persist();
-  ['mBiz','mArea','mRs','mWa','mTxt'].forEach(id=>document.getElementById(id).value='');
-  closeAddModal();
-  draw();
-}
-function setLeadStatus(id, newStatus){
-  const item = data.find(i=>i.id===id);
-  if(item){item.status = newStatus;persist();draw();}
-}
-function deleteLead(id){
-  if(confirm('Delete this client?')){data = data.filter(item => item.id !== id);persist();draw();}
-}
-function draw(){
-  const s = document.getElementById('q').value.toLowerCase();
-  const c = document.getElementById('cat').value;
-  const sc = document.getElementById('scopeFilter').value;
-  const f = document.getElementById('leadsFeed');
-  f.innerHTML = '';
-  let newCount = 0, contactedCount = 0, closedRev = 0;
-  data.forEach(i=>{
-    if(i.status === 'New') newCount++;
-    if(i.status === 'Contacted') contactedCount++;
-    if(i.status === 'Closed') closedRev += i.rs;
-  });
-  const list = data.filter(i=>
-    (statusFilter === 'All' || i.status === statusFilter) &&
-    (sc === 'All' || i.scope === sc) &&
-    (c === 'All' || i.srv === c) &&
-    (i.biz.toLowerCase().includes(s) || i.txt.toLowerCase().includes(s) || i.area.toLowerCase().includes(s) || i.wa.includes(s))
-  );
-  if(list.length === 0){
-    f.innerHTML = '<div class="card" style="text-align:center;color:#64748b">No clients found. Tap "+ Add Client" to add one!</div>';
-  }
-  list.forEach(i=>{
-    const msg = encodeURIComponent(`Hello ${i.biz}! I am a digital service provider and can help you with ${i.srv} in ${i.area}.`);
-    f.innerHTML += `<div class="card"><div class="ctop"><div><div class="bname">${i.biz}</div><div class="barea">${i.area} • +${i.wa}</div></div><div class="badges"><span class="scope-tag">${i.scope}</span><span class="dist">${km(uLat,uLon,i.lat,i.lon)} km</span></div></div><div class="status-row"><button class="st-btn ${i.status==='New'?'active-New':''}" onclick="setLeadStatus(${i.id},'New')">New</button><button class="st-btn ${i.status==='Contacted'?'active-Contacted':''}" onclick="setLeadStatus(${i.id},'Contacted')">Contacted</button><button class="st-btn ${i.status==='Closed'?'active-Closed':''}" onclick="setLeadStatus(${i.id},'Closed')">Closed</button></div><div class="need"><b>Service: ${i.srv}</b><br>${i.txt}</div><div class="cbot"><div><div class="lbl">Deal Value</div><div class="price">${formatMoney(i.rs)}</div></div><div class="btn-group"><button class="del-btn" onclick="deleteLead(${i.id})">Delete</button><a class="btn" href="https://wa.me{i.wa}?text=${msg}" target="_blank">WhatsApp</a></div></div></div>`;
-  });
-  document.getElementById('newCnt').innerText = newCount;
-  document.getElementById('contactedCnt').innerText = contactedCount;
-  document.getElementById('wonEarn').innerText = formatMoney(closedRev);
-}
-draw();
-</script>
-</body>
- </html>
