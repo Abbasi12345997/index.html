@@ -399,5 +399,92 @@ function draw() {
     html += '<div class="card">' +
       '<div class="ctop">' +
         '<div><div class="bname">' + c.biz + '</div><div class="barea">📍 ' + c.area + ' • ' + c.srv + '</div></div>' +
- 
+         '<div class="badges"><span class="dist">📡 ' + c.dist + ' km</span><span class="scope-tag">' + c.scope + '</span></div>' +
+      '</div>' +
+      '<div class="status-row">' + stBtns + '</div>' +
+      '<div class="need">' + (c.txt || 'No notes added.') + '</div>' +
+      '<div class="cbot">' +
+        '<div class="price">' + formatMoney(c.rs) + '</div>' +
+        '<div class="btn-group">' +
+          (c.wa ? '<a class="btn call-btn" href="tel:' + c.wa + '">📞 Call</a>' : '') +
+          (waUrl ? '<a class="btn" href="' + waUrl + '" target="_blank">💬 WhatsApp</a>' : '') +
+          '<button class="del-btn" onclick="deleteLead(' + c.id + ')">🗑</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  feed.innerHTML = html;
+}
+
+function scanNearbyOnline() {
+  var type = document.getElementById('osmType').value;
+  var areaInput = document.getElementById('customAreaSearch');
+  var area = (areaInput && areaInput.value.trim()) || 'Gulshan-e-Iqbal, Karachi';
+  var resBox = document.getElementById('onlineResults');
+  resBox.innerHTML = '<div class="empty">📡 Scanning real businesses in ' + area + '...</div>';
+
+  var url = 'https://openstreetmap.org' + encodeURIComponent(type + ' in ' + area);
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(items) {
+      if (!items || items.length === 0) {
+        resBox.innerHTML = '<div class="empty">No results found. Try searching "Karachi" or another category.</div>';
+        return;
+      }
+      var out = '';
+      for (var i = 0; i < items.length; i++) {
+        var el = items[i];
+        var lat = parseFloat(el.lat), lon = parseFloat(el.lon);
+        var dist = calcDistKm(uLat, uLon, lat, lon);
+        var cleanName = (el.name || el.display_name.split(',')[0]).replace(/['"]/g, '');
+        var shortAddr = el.display_name.split(',').slice(0, 3).join(',').replace(/['"]/g, '');
+        var phone = (el.extratags && (el.extratags.phone || el.extratags['contact:phone'])) || '';
+        out += '<div class="card">' +
+          '<div class="ctop"><div><div class="bname">' + cleanName + '</div><div class="barea">📍 ' + shortAddr + '</div></div><span class="dist">📡 ' + dist + ' km</span></div>' +
+          '<div class="cbot"><span style="font-size:12px;color:#475569">' + (phone ? '📞 ' + phone : 'Online Lead') + '</span>' +
+          '<button class="btn" onclick="importOnlineLead(\'' + cleanName + '\',\'' + shortAddr + '\',\'' + phone + '\',' + lat + ',' + lon + ')">+ Save</button></div>' +
+        '</div>';
+      }
+      resBox.innerHTML = out;
+    })
+    .catch(function() {
+      resBox.innerHTML = '<div class="empty">⚠️ Network error. Check internet and try again.</div>';
+    });
+}
+
+function importOnlineLead(biz, area, wa, lat, lon) {
+  leads.unshift({id:Date.now(),scope:'Local',status:'New',biz:biz,srv:'Website',area:area,rs:25000,wa:wa,txt:'Found via Live Nearby Radar',lat:lat,lon:lon});
+  saveStorage();
+  alert('"' + biz + '" saved to Offline Radar!');
+  switchMode('offline');
+  draw();
+}
+
+function openAddModal() { document.getElementById('addModal').className = 'modal open'; }
+function closeAddModal() { document.getElementById('addModal').className = 'modal'; }
+
+function saveLead() {
+  var biz = document.getElementById('mBiz').value.trim();
+  if (!biz) { alert('Enter Business Name'); return; }
+  var scope = document.getElementById('mScope').value;
+  var area = document.getElementById('mArea').value.trim() || 'Gulshan-e-Iqbal, Karachi';
+  var coords = resolveCoords(area, scope);
+  leads.unshift({
+    id:Date.now(),scope:scope,status:document.getElementById('mStatus').value,biz:biz,
+    srv:document.getElementById('mSrv').value,area:area,rs:Number(document.getElementById('mRs').value)||0,
+    wa:document.getElementById('mWa').value.trim(),txt:document.getElementById('mTxt').value.trim(),
+    lat:coords[0],lon:coords[1]
+  });
+  saveStorage();
+  closeAddModal();
+  ['mBiz','mArea','mRs','mWa','mTxt'].forEach(function(id) { document.getElementById(id).value = ''; });
+  draw();
+}
+
+draw();
+detectGPS();
+</script>
+</body>
+</html>
+
  
