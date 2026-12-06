@@ -1,407 +1,70 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClientRadar Pro — Hybrid GPS CRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClientRadar Pro</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-  body{background:#f1f5f9;color:#0f172a;padding-bottom:90px}
-  header{background:linear-gradient(135deg,#090d16,#1e293b,#064e3b);color:#fff;padding:18px 16px;border-radius:0 0 24px 24px}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .brand{font-size:21px;font-weight:800}.brand span{color:#10b981}
-  .actions{display:flex;gap:6px}
-  .pill{background:rgba(16,185,129,.2);border:1px solid #10b981;color:#6ee7b7;padding:7px 11px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer}
-  .add-btn{background:#10b981;color:#fff;border:none}
-  .gps-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);padding:7px 12px;border-radius:10px;font-size:11px;color:#a7f3d0;margin-bottom:12px}
-  .gps-btn{background:#059669;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-  .box{background:rgba(255,255,255,.08);padding:10px;border-radius:12px}
-  .lbl{font-size:10px;color:#94a3b8;text-transform:uppercase}.val{font-size:15px;font-weight:800;margin-top:2px}.green{color:#34d399}.gold{color:#fbbf24}
-  .filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
-  input,select,textarea{padding:9px 10px;border-radius:10px;border:1px solid #cbd5e1;font-size:12px;width:100%}
-  .filters select,.search-bar{border:none}
-  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}
-  .mode-btn{padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:800;color:#475569;cursor:pointer;text-align:center}
-  .mode-btn.active{background:#064e3b;color:#fff;border-color:#064e3b}
-  .status-bar{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
-  .st-chip{padding:7px 13px;border-radius:20px;border:1px solid #cbd5e1;background:#fff;font-size:11px;font-weight:700;color:#475569;cursor:pointer;white-space:nowrap}
-  .st-chip.active{background:#0f172a;color:#fff;border-color:#0f172a}
-  .feed{padding:12px 16px}
-  .radar-box{background:#fff;padding:14px;border-radius:14px;border:1px solid #cbd5e1;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
-  .card{background:#fff;border-radius:14px;padding:15px;margin-bottom:12px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-  .ctop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px}
-  .bname{font-size:15px;font-weight:800}.barea{font-size:12px;color:#64748b;margin-top:2px}
-  .badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
-  .dist{background:#ecfdf5;color:#059669;font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid #a7f3d0}
-  .scope-tag{background:#eff6ff;color:#2563eb;font-size:10px;font-weight:700;padding:4px 7px;border-radius:8px}
-  .status-row{display:flex;gap:6px;margin-bottom:10px}
-  .st-btn{flex:1;padding:6px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;font-size:11px;font-weight:700;color:#64748b;cursor:pointer}
-  .st-btn.active-New{background:#fef3c7;color:#b45309;border-color:#f59e0b}
-  .st-btn.active-Contacted{background:#e0e7ff;color:#3730a3;border-color:#6366f1}
-  .st-btn.active-Closed{background:#dcfce7;color:#15803d;border-color:#22c55e}
-  .need{background:#f8fafc;border-left:3px solid #10b981;padding:9px;border-radius:6px;font-size:12px;margin-bottom:10px;line-height:1.4}
-  .cbot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:9px}
-  .price{font-size:14px;font-weight:800}
-  .btn-group{display:flex;gap:6px;align-items:center}
-  .btn{background:#10b981;color:#fff;border:none;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
-  .call-btn{background:#2563eb}
-  .del-btn{background:#fee2e2;color:#dc2626;border:none;padding:8px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
-  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;padding:8px 4px;z-index:50}
-  .bnav-btn{flex:1;background:none;border:none;font-size:11px;font-weight:700;color:#64748b;padding:6px 2px;cursor:pointer}
-  .bnav-btn.active{color:#10b981}
-  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);padding:16px;align-items:center;justify-content:center;z-index:100}
-  .modal.open{display:flex}
-  .mbox{background:#fff;padding:18px;border-radius:16px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:9px;max-height:90vh;overflow-y:auto}
-  .mhead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}
-  .empty{text-align:center;padding:30px 15px;color:#64748b;font-size:13px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding-bottom:80px}
+header{background:#0f172a;color:#fff;padding:15px;border-radius:0 0 20px 20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+.pill{background:#10b981;color:#fff;border:none;padding:6px 11px;border-radius:15px;font-size:11px;font-weight:700}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.box{background:rgba(255,255,255,.1);padding:8px;border-radius:8px;font-size:12px}
+input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 15px 0}
+.tab{padding:9px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:12px}
+.tab.on{background:#064e3b;color:#fff}
+.feed{padding:12px 15px}
+.card{background:#fff;padding:13px;border-radius:12px;margin-bottom:10px;border:1px solid #e2e8f0}
+.badge{background:#ecfdf5;color:#059669;padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700}
+.btn{background:#10b981;color:#fff;border:none;padding:7px 10px;border-radius:7px;font-size:11px;font-weight:700;text-decoration:none;display:inline-block}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);padding:15px;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.mbox{background:#fff;padding:15px;border-radius:12px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
 <header>
-  <div class="top">
-    <div class="brand">Client<span>Radar</span> PRO</div>
-    <div class="actions">
-      <button class="pill" id="currBtn" onclick="toggleCurrency()">PKR (Rs.)</button>
-      <button class="pill add-btn" onclick="openAddModal()">+ Add Client</button>
-    </div>
+  <div class="row"><b>ClientRadar PRO</b><div><button class="pill" onclick="backupData()">Backup</button> <button class="pill" onclick="openAdd()">+ Add</button></div></div>
+  <div style="font-size:11px;color:#6ee7b7;margin-bottom:8px" id="gpsTxt">GPS: Isfahani Rd, Karachi</div>
+  <div class="grid3">
+    <div class="box">New: <b id="cNew">0</b></div>
+    <div class="box">Sent: <b id="cSent">0</b></div>
+    <div class="box">Won: <b id="cWon">0</b></div>
   </div>
-  <div class="gps-bar">
-    <span id="gpsStatus">📍 GPS: Gulshan-e-Iqbal (Default)</span>
-    <button class="gps-btn" onclick="detectGPS()">Refresh Live GPS</button>
+  <div class="grid3">
+    <select id="fDist" onchange="draw()"><option value="9999">All Dist</option><option value="5">5 km</option><option value="15">15 km</option><option value="50">50 km</option></select>
+    <select id="fScope" onchange="draw()"><option value="All">All Scope</option><option value="Local">Local</option><option value="National">National</option><option value="Global">Global</option></select>
+    <select id="fStat" onchange="draw()"><option value="All">All Status</option><option value="New">New</option><option value="Contacted">Contacted</option><option value="Closed">Closed</option></select>
   </div>
-  <div class="stats">
-    <div class="box"><div class="lbl">New Leads</div><div class="val" id="newCnt">0</div></div>
-    <div class="box"><div class="lbl">Contacted</div><div class="val green" id="contactedCnt">0</div></div>
-    <div class="box"><div class="lbl">Closed Revenue</div><div class="val gold" id="wonEarn">Rs. 0</div></div>
-  </div>
-  <div class="filters">
-    <select id="radiusFilter" onchange="draw()">
-      <option value="9999">Radar: All Dist</option>
-      <option value="2">Within 2 km</option>
-      <option value="5">Within 5 km</option>
-      <option value="10">Within 10 km</option>
-      <option value="20">Within 20 km</option>
-    </select>
-    <select id="scopeFilter" onchange="draw()">
-      <option value="All">All Regions</option>
-      <option value="Local">Karachi</option>
-      <option value="National">Pakistan</option>
-      <option value="International">Global</option>
-    </select>
-    <select id="cat" onchange="draw()">
-      <option value="All">All Services</option>
-      <option value="Website">Website/App</option>
-      <option value="Reels">Reels/Video</option>
-      <option value="Ads">Social Ads</option>
-    </select>
-  </div>
-  <input type="text" class="search-bar" id="q" placeholder="Search client, block, area, or WhatsApp..." oninput="draw()">
+  <input id="q" placeholder="Search name, area, phone..." oninput="draw()">
 </header>
-
-<div class="mode-tabs">
-  <button class="mode-btn active" id="tab-offline" onclick="switchMode('offline')">📡 Offline CRM Radar</button>
-  <button class="mode-btn" id="tab-online" onclick="switchMode('online')">🌐 Live Nearby Finder</button>
+<div class="tabs">
+  <button class="tab on" id="tOff" onclick="setTab('off')">Offline Radar</button>
+  <button class="tab" id="tOn" onclick="setTab('on')">Live Global Finder</button>
 </div>
-
-<div id="offlineSection">
-  <div class="status-bar">
-    <button class="st-chip active" id="chip-All" onclick="setStatusFilter('All')">All Clients</button>
-    <button class="st-chip" id="chip-New" onclick="setStatusFilter('New')">New Leads</button>
-    <button class="st-chip" id="chip-Contacted" onclick="setStatusFilter('Contacted')">Contacted</button>
-    <button class="st-chip" id="chip-Closed" onclick="setStatusFilter('Closed')">Closed Deals</button>
+<div id="secOff" class="feed"></div>
+<div id="secOn" class="feed" style="display:none">
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <select id="oType"><option value="clinic">Clinics</option><option value="restaurant">Restaurants</option><option value="pharmacy">Pharmacies</option><option value="school">Schools</option><option value="boutique">Boutiques</option><option value="salon">Salons</option><option value="software">Software/IT</option></select>
+    <input id="oArea" value="Gulshan-e-Iqbal, Karachi" placeholder="City or Country (e.g. Lahore, Dubai, London)">
+    <button class="btn" onclick="scanLive()">Scan Real Businesses</button>
   </div>
-  <div class="feed" id="leadsFeed"></div>
+  <div id="oRes"></div>
 </div>
-
-<div id="onlineSection" style="display:none">
-  <div class="feed">
-    <div class="radar-box">
-      <div style="font-weight:800;font-size:14px">🔍 Find Real Businesses Near You (Internet Required)</div>
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px">
-        <select id="osmType">
-          <option value="clinic">Clinics & Hospitals</option>
-          <option value="pharmacy">Pharmacies / Medical</option>
-          <option value="restaurant">Restaurants & Cafes</option>
-          <option value="school">Schools & Academies</option>
-          <option value="clothes">Garments & Boutiques</option>
-          <option value="supermarket">Supermarkets & Marts</option>
-          <option value="gym">Gyms & Fitness</option>
-        </select>
-        <select id="osmRadius">
-          <option value="1500">1.5 km</option>
-          <option value="3000" selected>3 km</option>
-          <option value="5000">5 km</option>
-        </select>
-      </div>
-      <button class="btn" style="justify-content:center;padding:11px" onclick="scanNearbyOnline()">📡 Scan Radar Now</button>
-    </div>
-    <div id="onlineResults"></div>
-  </div>
-</div>
-
-<div class="bottom-nav">
-  <button class="bnav-btn active" id="nav-All" onclick="switchMode('offline');setStatusFilter('All')">All Leads</button>
-  <button class="bnav-btn" id="nav-New" onclick="switchMode('offline');setStatusFilter('New')">New</button>
-  <button class="bnav-btn" id="nav-Contacted" onclick="switchMode('offline');setStatusFilter('Contacted')">Contacted</button>
-  <button class="bnav-btn" id="nav-online" onclick="switchMode('online')">Live Radar</button>
-</div>
-
-<div class="modal" id="addModal">
-  <div class="mbox">
-    <div class="mhead"><span>Add New Client</span><span style="cursor:pointer;padding:4px 8px" onclick="closeAddModal()">✕</span></div>
-    <select id="mScope">
-      <option value="Local">Local (Karachi)</option>
-      <option value="National">National (Pakistan)</option>
-      <option value="International">International</option>
-    </select>
-    <input type="text" id="mBiz" placeholder="Business / Client Name *">
-    <select id="mSrv">
-      <option value="Website">Website & App</option>
-      <option value="Reels">Reels & Video</option>
-      <option value="Ads">Social Ads</option>
-    </select>
-    <input type="text" id="mArea" placeholder="Area / Block (e.g. Gulshan Block 13-D, Bahadurabad)">
-    <input type="number" id="mRs" placeholder="Deal Budget in PKR (e.g. 25000)">
-    <input type="tel" id="mWa" placeholder="WhatsApp Number (03001234567)">
-    <select id="mStatus">
-      <option value="New">Status: New</option>
-      <option value="Contacted">Status: Contacted</option>
-      <option value="Closed">Status: Closed</option>
-    </select>
-    <textarea id="mTxt" rows="2" placeholder="Project details or notes..."></textarea>
-    <button class="btn" style="justify-content:center;padding:11px" onclick="saveLead()">Save Client</button>
-  </div>
-</div>
-
+<div class="modal" id="mAdd"><div class="mbox">
+  <div class="row"><b>Add Client</b><b onclick="closeAdd()">X</b></div>
+  <select id="aScope"><option value="Local">Local</option><option value="National">National</option><option value="Global">Global</option></select>
+  <input id="aBiz" placeholder="Business Name">
+  <input id="aArea" placeholder="Area / City (e.g. MACHS, Johar, Dubai)">
+  <input id="aRs" type="number" placeholder="Budget PKR">
+  <input id="aWa" placeholder="WhatsApp (03001234567)">
+  <textarea id="aTxt" placeholder="Notes..."></textarea>
+  <button class="btn" onclick="saveClient()">Save</button>
+</div></div>
 <script>
-var STORAGE_KEY = 'clientradar_live_v4';
-var USD_RATE = 278;
-var uLat = 24.9180, uLon = 67.0971;
-var statusFilter = 'All', currency = 'PKR';
-
-var KARACHI_AREAS = {
-  'gulshan block 1':[24.9285,67.0920],'gulshan block 2':[24.9250,67.0865],
-  'gulshan block 3':[24.9215,67.0910],'gulshan block 4':[24.9295,67.1030],
-  'gulshan block 5':[24.9230,67.1060],'gulshan block 6':[24.9185,67.1045],
-  'gulshan block 7':[24.9140,67.1010],'gulshan block 10':[24.9090,67.0920],
-  'gulshan block 11':[24.9125,67.0840],'gulshan block 13':[24.9045,67.0815],
-  '13-d':[24.9035,67.0790],'gulshan':[24.9175,67.0970],'nipa':[24.9178,67.0971],
-  'johar':[24.9160,67.1260],'gulistan-e-johar':[24.9160,67.1260],
-  'scheme 33':[24.9480,67.1450],'bahadurabad':[24.8825,67.0685],
-  'tariq road':[24.8715,67.0585],'pechs':[24.8650,67.0620],'nursery':[24.8595,67.0645],
-  'saddar':[24.8555,67.0285],'clifton':[24.8138,67.0300],'dha':[24.8050,67.0650],
-  'defence':[24.8050,67.0650],'north nazimabad':[24.9370,67.0420],
-  'nazimabad':[24.9110,67.0320],'fb area':[24.9310,67.0660],
-  'federal b area':[24.9310,67.0660],'liaquatabad':[24.9010,67.0470],
-  'korangi':[24.8350,67.1320],'malir':[24.8930,67.2020]
-};
-
-function resolveCoords(areaText, scope) {
-  if (!areaText) return [uLat + 0.012, uLon + 0.012];
-  var lower = areaText.toLowerCase();
-  for (var key in KARACHI_AREAS) {
-    if (lower.indexOf(key) !== -1) {
-      var jitter = ((areaText.length % 7) - 3) * 0.0022;
-      return [KARACHI_AREAS[key][0] + jitter, KARACHI_AREAS[key][1] + jitter];
-    }
-  }
-  if (scope === 'National') return [31.5204, 74.3587];
-  if (scope === 'International') return [40.7128, -74.0060];
-  return [24.8900, 67.0700];
-}
-
-function calcDistKm(lat1, lon1, lat2, lon2) {
-  var R = 6371;
-  var dLat = (lat2 - lat1) * Math.PI / 180;
-  var dLon = (lon2 - lon1) * Math.PI / 180;
-  var a = Math.pow(Math.sin(dLat / 2), 2) +
-          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-          Math.pow(Math.sin(dLon / 2), 2);
-  var d = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return d < 1 ? d.toFixed(2) : d.toFixed(1);
-}
-
-function formatWhatsAppUrl(rawPhone, bizName) {
-  if (!rawPhone) return '';
-  var digits = String(rawPhone).replace(/\D/g, '');
-  if (digits.indexOf('03') === 0 && digits.length === 11) digits = '92' + digits.substring(1);
-  else if (digits.indexOf('3') === 0 && digits.length === 10) digits = '92' + digits;
-  var msg = encodeURIComponent('Assalam-o-Alaikum ' + bizName + ', I am contacting you regarding digital growth & video/web services.');
-  return 'https://wa.me' + digits + '?text=' + msg;
-}
-
-var defaultLeads = [
-  {id:1,scope:'Local',status:'New',biz:'Hijri Specialist Dental Clinic',srv:'Website',area:'Scheme 33, Karachi',rs:35000,wa:'03001234567',txt:'Needs appointment booking website & local SEO',lat:24.9480,lon:67.1450},
-  {id:2,scope:'Local',status:'Contacted',biz:'Al-Madina Bakers & Sweets',srv:'Reels',area:'Gulshan Block 13-D, Karachi',rs:20000,wa:'923212345678',txt:'Monthly 12 Instagram & TikTok food reels',lat:24.9035,lon:67.0790},
-  {id:3,scope:'Local',status:'New',biz:'Bahadurabad Fashion Studio',srv:'Ads',area:'Bahadurabad, Karachi',rs:45000,wa:'03331234567',txt:'Facebook & Instagram festive collection lead ads',lat:24.8825,lon:67.0685}
-];
-
-function loadAllSavedLeads() {
-  var keys = ['clientradar_live_v4', 'clientradar_hybrid_v5', 'clientradar_live_v3'];
-  var merged = [], seen = {};
-  for (var i = 0; i < keys.length; i++) {
-    try {
-      var raw = localStorage.getItem(keys[i]);
-      if (raw) {
-        var arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          for (var j = 0; j < arr.length; j++) {
-            if (arr[j] && arr[j].biz && !seen[arr[j].biz]) {
-              seen[arr[j].biz] = true;
-              merged.push(arr[j]);
-            }
-          }
-        }
-      }
-    } catch (e) {}
-  }
-  return merged.length > 0 ? merged : defaultLeads;
-}
-
-var leads = loadAllSavedLeads();
-
-function saveStorage() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(leads)); } catch (e) {}
-}
-
-function backupData() {
-  var dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(leads));
-  var a = document.createElement('a');
-  a.setAttribute('href', dataStr);
-  a.setAttribute('download', 'ClientRadar_Backup.json');
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-function detectGPS() {
-  var st = document.getElementById('gpsStatus');
-  if (!st) return;
-  if (!navigator.geolocation) { st.textContent = '📍 GPS: Gulshan NIPA'; return; }
-  st.textContent = '📍 Locating GPS...';
-  navigator.geolocation.getCurrentPosition(
-    function(pos) {
-      uLat = pos.coords.latitude;
-      uLon = pos.coords.longitude;
-      st.textContent = '📍 Live GPS: ' + uLat.toFixed(4) + ', ' + uLon.toFixed(4);
-      draw();
-    },
-    function() { st.textContent = '📍 GPS: Gulshan-e-Iqbal'; draw(); },
-    {enableHighAccuracy: true, timeout: 6000}
-  );
-}
-
-function toggleCurrency() {
-  currency = currency === 'PKR' ? 'USD' : 'PKR';
-  document.getElementById('currBtn').textContent = currency;
-  draw();
-}
-
-function formatMoney(rs) {
-  var val = Number(rs) || 0;
-  return currency === 'PKR' ? 'Rs. ' + val.toLocaleString() : '$' + Math.round(val / USD_RATE).toLocaleString();
-}
-
-function setStatusFilter(st) {
-  statusFilter = st;
-  var list = ['All','New','Contacted','Closed'];
-  for (var i = 0; i < list.length; i++) {
-    var s = list[i];
-    var c = document.getElementById('chip-' + s);
-    if (c) c.className = 'st-chip' + (s === st ? ' active' : '');
-    var n = document.getElementById('nav-' + s);
-    if (n) n.className = 'bnav-btn' + (s === st ? ' active' : '');
-  }
-  draw();
-}
-
-function switchMode(mode) {
-  document.getElementById('offlineSection').style.display = mode === 'offline' ? 'block' : 'none';
-  document.getElementById('onlineSection').style.display = mode === 'online' ? 'block' : 'none';
-  document.getElementById('tab-offline').className = 'mode-btn' + (mode === 'offline' ? ' active' : '');
-  document.getElementById('tab-online').className = 'mode-btn' + (mode === 'online' ? ' active' : '');
-  if (mode === 'online') {
-    ['All','New','Contacted'].forEach(function(s) {
-      var el = document.getElementById('nav-' + s);
-      if (el) el.className = 'bnav-btn';
-    });
-    document.getElementById('nav-online').className = 'bnav-btn active';
-  }
-}
-
-function updateLeadStatus(id, newStatus) {
-  for (var i = 0; i < leads.length; i++) {
-    if (leads[i].id === id) { leads[i].status = newStatus; break; }
-  }
-  saveStorage();
-  draw();
-}
-
-function deleteLead(id) {
-  if (!confirm('Delete this client?')) return;
-  leads = leads.filter(function(l) { return l.id !== id; });
-  saveStorage();
-  draw();
-}
-
-function draw() {
-  var scopeVal = document.getElementById('scopeFilter').value;
-  var catVal = document.getElementById('cat').value;
-  var maxKm = parseFloat(document.getElementById('radiusFilter').value);
-  var query = document.getElementById('q').value.toLowerCase().trim();
-
-  var newCount = 0, contactedCount = 0, wonTotal = 0, enriched = [];
-  for (var i = 0; i < leads.length; i++) {
-    var l = leads[i];
-    if (l.status === 'New') newCount++;
-    if (l.status === 'Contacted') contactedCount++;
-    if (l.status === 'Closed') wonTotal += (Number(l.rs) || 0);
-    var coords = resolveCoords(l.area, l.scope);
-    var dist = parseFloat(calcDistKm(uLat, uLon, coords[0], coords[1]));
-    var copy = {};
-    for (var k in l) copy[k] = l[k];
-    copy.dist = dist;
-    enriched.push(copy);
-  }
-
-  document.getElementById('newCnt').textContent = newCount;
-  document.getElementById('contactedCnt').textContent = contactedCount;
-  document.getElementById('wonEarn').textContent = formatMoney(wonTotal);
-
-  enriched.sort(function(a, b) { return a.dist - b.dist; });
-
-  var filtered = enriched.filter(function(item) {
-    if (statusFilter !== 'All' && item.status !== statusFilter) return false;
-    if (scopeVal !== 'All' && item.scope !== scopeVal) return false;
-    if (catVal !== 'All' && item.srv !== catVal) return false;
-    if (item.dist > maxKm) return false;
-    var hay = (item.biz + ' ' + item.area + ' ' + item.wa + ' ' + item.txt).toLowerCase();
-    if (query && hay.indexOf(query) === -1) return false;
-    return true;
-  });
-
-  var feed = document.getElementById('leadsFeed');
-  if (filtered.length === 0) {
-    feed.innerHTML = '<div class="empty">No clients match this filter.<br>Select "All Dist" or tap "+ Add".</div>';
-    return;
-  }
-
-  var html = '';
-  for (var m = 0; m < filtered.length; m++) {
-    var c = filtered[m];
-    var waUrl = formatWhatsAppUrl(c.wa, c.biz);
-    var stBtns = ['New','Contacted','Closed'].map(function(stName) {
-      var activeCls = c.status === stName ? ' active-' + stName : '';
-      return '<button class="st-btn' + activeCls + '" onclick="updateLeadStatus(' + c.id + ',\'' + stName + '\')">' + stName + '</button>';
-    }).join('');
-
-    html += '<div class="card">' +
-      '<div class="ctop">' +
-        '<div><div class="bname">' + c.biz + '</div><div class="barea">📍 ' + c.area + ' • ' + c.srv + '</div></div>' +
-         '<div class="badges"><span class="dist">📡 ' + c.dist + ' km</span><span class="scope-tag">' + c.scope + '</span></div>' +
-      '</div>' +
-     <script>
 var KEY='clientradar_live_v4',uLat=24.9411,uLon=67.0994;
 var LOCS={'isfahani':[24.9411,67.0994],'scheme 33':[24.952,67.145],'gulshan':[24.918,67.097],'13-d':[24.904,67.079],'johar':[24.916,67.126],'machs':[24.8725,67.0735],'kaybees':[24.872,67.074],'bahadurabad':[24.8825,67.0685],'pechs':[24.865,67.062],'saddar':[24.855,67.028],'clifton':[24.814,67.03],'dha':[24.805,67.065],'nazimabad':[24.937,67.042],'korangi':[24.835,67.132],'lahore':[31.52,74.358],'islamabad':[33.684,73.048],'dubai':[25.205,55.271],'london':[51.507,-0.128]};
 function getXY(a,s){if(!a)return[uLat+.01,uLon+.01];var l=a.toLowerCase();for(var k in LOCS)if(l.indexOf(k)>-1)return LOCS[k];return s=='National'?[31.52,74.358]:(s=='Global'?[25.205,55.271]:[24.885,67.065]);}
