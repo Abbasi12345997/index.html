@@ -483,6 +483,78 @@ function saveLead() {
 
 draw();
 detectGPS();
+ async function scanNearbyOnline() {
+  var type = document.getElementById('osmType').value;
+  var radSelect = document.getElementById('osmRadius');
+  var maxKm = radSelect ? (parseFloat(radSelect.value) / 1000) : 5;
+  if (maxKm < 1) maxKm = 5;
+  var resBox = document.getElementById('onlineResults');
+  resBox.innerHTML = '<div class="empty">📡 Scanning real ' + type + ' near your GPS (' + uLat.toFixed(3) + ', ' + uLon.toFixed(3) + ')...</div>';
+
+  var searchWords = {
+    clinic: 'clinic hospital doctor',
+    pharmacy: 'pharmacy medical store',
+    restaurant: 'restaurant cafe biryani food',
+    school: 'school academy college',
+    clothes: 'garments boutique fashion',
+    supermarket: 'supermarket mart store',
+    gym: 'gym fitness'
+  };
+  var keyword = searchWords[type] || type;
+  var photonUrl = 'https://komoot.io' + encodeURIComponent(keyword + ' Karachi') + '&lat=' + uLat + '&lon=' + uLon + '&limit=25';
+
+  try {
+    var resp = await fetch(photonUrl);
+    var data = await resp.json();
+    var features = (data && data.features) || [];
+    var items = [];
+
+    for (var i = 0; i < features.length; i++) {
+      var f = features[i];
+      var coords = f.geometry && f.geometry.coordinates;
+      var props = f.properties || {};
+      if (!coords || !props.name) continue;
+      var lon = parseFloat(coords[0]);
+      var lat = parseFloat(coords[1]);
+      var dist = parseFloat(calcDistKm(uLat, uLon, lat, lon));
+      if (dist <= maxKm + 5) {
+        items.push({
+          name: props.name.replace(/['"]/g, ''),
+          addr: [props.street, props.district, props.city || 'Karachi'].filter(Boolean).join(', ').replace(/['"]/g, ''),
+          dist: dist,
+          lat: lat,
+          lon: lon
+        });
+      }
+    }
+
+    items.sort(function(a, b) { return a.dist - b.dist; });
+
+    if (items.length === 0) {
+      resBox.innerHTML = '<div class="empty">No ' + type + ' found nearby. Try selecting "5 km" or another category.</div>';
+      return;
+    }
+
+    var out = '';
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      out += '<div class="card">' +
+        '<div class="ctop">' +
+          '<div><div class="bname">' + it.name + '</div><div class="barea">📍 ' + it.addr + '</div></div>' +
+          '<span class="dist">📡 ' + it.dist + ' km</span>' +
+        '</div>' +
+        '<div class="cbot">' +
+          '<span style="font-size:12px;color:#059669;font-weight:700">✓ Live GPS Match</span>' +
+          '<button class="btn" onclick="importOnlineLead(\'' + it.name + '\',\'' + it.addr + '\',\'\',' + it.lat + ',' + it.lon + ')">+ Save to Radar</button>' +
+        '</div>' +
+      '</div>';
+    }
+    resBox.innerHTML = out;
+  } catch (err) {
+    resBox.innerHTML = '<div class="empty">⚠️ Unable to reach map server. Check mobile data/Wi-Fi.</div>';
+  }
+ }
+     
 </script>
 </body>
 </html>
