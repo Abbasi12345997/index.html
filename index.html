@@ -93,7 +93,7 @@ function draw(){
     var c=arr[j];if(c.d>fd||(fs!='All'&&c.scope!=fs)||(fst!='All'&&c.status!=fst))continue;
     if(q&&(c.biz+c.area+c.wa).toLowerCase().indexOf(q)==-1)continue;
     var map='https://google.com(c.biz+' '+c.area);
-    h+='<div class="card"><div class="row"><b>'+c.biz+'</b><span class="badge">~'+c.d+' km | '+c.scope+'</span></div><div style="font-size:11px;color:#64748b;margin-bottom:6px">'+c.area+' | Rs.'+(c.rs||0)+'</div><div style="font-size:12px;margin-bottom:8px">'+(c.txt||'')+'</div><div class="row"><div><button class="btn" style="background:#f59e0b" onclick="chStat('+c.id+',\'New\')">New</button> <button class="btn" style="background:#6366f1" onclick="chStat('+c.id+',\'Contacted\')">Sent</button> <button class="btn" onclick="chStat('+c.id+',\'Closed\')">Won</button></div><div><a class="btn" style="background:#475569" href="'+map+'" target="_blank">Map</a> <a class="btn" href="'+wa(c.wa,c.biz)+'" target="_blank">WA</a> <button class="btn" style="background:#dc2626" onclick="del('+c.id+')">X</button></div></div></div>';
+    h+='<div class="card"><div class="row"><b>'+c.biz+'</b><span class="badge">~'+c.d+' km | '+c.scope+'</span></div><div style="font-size:11px;color:#64748b;margin-bottom:6px">'+c.area+' | Rs.'+(c.rs||0)+'</div><div style="font-size:12px;margin-bottom:8px">'+(c.txt||'')+'</div><div class="row"><div><button class="btn" style="background:#f59e0b" onclick="chStat('+c.id+',\'New\')">New</button> <button class="btn" style="background:#6366f1" onclick="chStat('+c.id+',\'Contacted\')">Sent</button> <button class="btn" style="background:#10b981" onclick="chStat('+c.id+',\'Closed\')">Won</button></div><div><a class="btn" style="background:#475569" href="'+map+'" target="_blank">Map</a> <a class="btn" href="'+wa(c.wa,c.biz)+'" target="_blank">WA</a> <button class="btn" style="background:#dc2626" onclick="del('+c.id+')">X</button></div></div></div>';
   }
   document.getElementById('secOff').innerHTML=h||'<div class="card">No clients found.</div>';
 }
@@ -102,12 +102,14 @@ function saveClient(){
   var a=document.getElementById('aArea').value.trim()||'Gulshan, Karachi',sc=document.getElementById('aScope').value,xy=getXY(a,sc);
   var item={id:Date.now(),scope:sc,status:'New',biz:b,area:a,rs:document.getElementById('aRs').value,wa:document.getElementById('aWa').value,txt:document.getElementById('aTxt').value,lat:xy[0],lon:xy[1]};
   leads.unshift(item);save();closeAdd();draw();
-  fetch('https://openstreetmap.org).then(function(r){return r.json();}).then(function(d){if(d&&d[0]){item.lat=parseFloat(d[0].lat);item.lon=parseFloat(d[0].lon);save();draw();}}).catch(function(){});
+  var geoUrl='https://openstreetmap.org;
+  fetch(geoUrl).then(function(r){return r.json();}).then(function(d){if(d&&d[0]){item.lat=parseFloat(d[0].lat);item.lon=parseFloat(d[0].lon);save();draw();}}).catch(function(){});
 }
 function scanLive(){
   var t=document.getElementById('oType').value,a=document.getElementById('oArea').value,box=document.getElementById('oRes');
   box.innerHTML='<div class="card">Scanning '+a+'...</div>';
-  fetch('https://openstreetmap.org(t+' in '+a)).then(function(r){return r.json();}).then(function(items){
+  var apiUrl='https://openstreetmap.org(t+' in '+a);
+  fetch(apiUrl).then(function(r){return r.json();}).then(function(items){
     if(!items||!items.length){box.innerHTML='<div class="card">No results found.</div>';return;}
     var out='';
     for(var i=0;i<items.length;i++){
