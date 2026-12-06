@@ -110,3 +110,19 @@ function scanLive(){
   box.innerHTML='<div class="card">Scanning '+a+'...</div>';
   var u=P+'nominatim.openstreetmap.org/search?format=json&extratags=1&limit=40&q='+encodeURIComponent(t+' in '+a);
   fetch(u).then(function(r){return r.json();}).then(function(items){
+    if(!items||!items.length){box.innerHTML='<div class="card">No results found.</div>';return;}
+    var out='';
+    for(var i=0;i<items.length;i++){
+      var el=items[i],lt=parseFloat(el.lat),ln=parseFloat(el.lon),d=km(uLat,uLon,lt,ln),nm=el.display_name.split(',')[0].replace(/['"]/g,''),ad=el.display_name.split(',').slice(0,3).join(',').replace(/['"]/g,''),ph=(el.extratags&&(el.extratags.phone||el.extratags['contact:phone']))||'';
+      var sc=d>1500?'Global':(d>60?'National':'Local');
+      out+='<div class="card"><div class="row"><b>'+nm+'</b><span class="badge">~'+d+' km | '+sc+'</span></div><div style="font-size:11px;color:#64748b;margin-bottom:6px">'+ad+'</div><button class="btn" onclick="imp(\''+nm+'\',\''+ad+'\',\''+ph+'\','+lt+','+ln+',\''+sc+'\')">+ Save</button></div>';
+    }
+    box.innerHTML=out;
+  }).catch(function(){box.innerHTML='<div class="card">Internet required.</div>';});
+}
+function imp(b,a,w,lt,ln,sc){leads.unshift({id:Date.now(),scope:sc,status:'New',biz:b,area:a,rs:25000,wa:w,txt:'Live Scan',lat:lt,lon:ln});save();alert('Saved!');setTab('off');draw();}
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){uLat=p.coords.latitude;uLon=p.coords.longitude;document.getElementById('gpsTxt').innerText='Live GPS: '+uLat.toFixed(3)+','+uLon.toFixed(3);draw();});
+draw();
+</script>
+</body>
+</html>
