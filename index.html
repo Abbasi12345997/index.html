@@ -401,261 +401,63 @@ function draw() {
         '<div><div class="bname">' + c.biz + '</div><div class="barea">📍 ' + c.area + ' • ' + c.srv + '</div></div>' +
          '<div class="badges"><span class="dist">📡 ' + c.dist + ' km</span><span class="scope-tag">' + c.scope + '</span></div>' +
       '</div>' +
-      '<div class="status-row">' + stBtns + '</div>' +
-      '<div class="need">' + (c.txt || 'No notes added.') + '</div>' +
-      '<div class="cbot">' +
-        '<div class="price">' + formatMoney(c.rs) + '</div>' +
-        '<div class="btn-group">' +
-          (c.wa ? '<a class="btn call-btn" href="tel:' + c.wa + '">📞 Call</a>' : '') +
-          (waUrl ? '<a class="btn" href="' + waUrl + '" target="_blank">💬 WhatsApp</a>' : '') +
-          '<button class="del-btn" onclick="deleteLead(' + c.id + ')">🗑</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
+     <script>
+var KEY='clientradar_live_v4',uLat=24.9411,uLon=67.0994;
+var LOCS={'isfahani':[24.9411,67.0994],'scheme 33':[24.952,67.145],'gulshan':[24.918,67.097],'13-d':[24.904,67.079],'johar':[24.916,67.126],'machs':[24.8725,67.0735],'kaybees':[24.872,67.074],'bahadurabad':[24.8825,67.0685],'pechs':[24.865,67.062],'saddar':[24.855,67.028],'clifton':[24.814,67.03],'dha':[24.805,67.065],'nazimabad':[24.937,67.042],'korangi':[24.835,67.132],'lahore':[31.52,74.358],'islamabad':[33.684,73.048],'dubai':[25.205,55.271],'london':[51.507,-0.128]};
+function getXY(a,s){if(!a)return[uLat+.01,uLon+.01];var l=a.toLowerCase();for(var k in LOCS)if(l.indexOf(k)>-1)return LOCS[k];return s=='National'?[31.52,74.358]:(s=='Global'?[25.205,55.271]:[24.885,67.065]);}
+function km(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.pow(Math.sin(x/2),2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.pow(Math.sin(y/2),2);var r=R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z))*1.48;return r<10?r.toFixed(1):Math.round(r);}
+function wa(p,n){if(!p)return'';var d=String(p).replace(/\D/g,'');if(d.indexOf('03')==0)d='92'+d.slice(1);return'https://wa.me('Assalam-o-Alaikum '+n);}
+var leads=JSON.parse(localStorage.getItem(KEY)||'null')||[{id:1,scope:'Local',status:'New',biz:'Kaybees MACHS',area:'MACHS, Karachi',rs:45000,wa:'03001234567',txt:'Video Ads',lat:24.8725,lon:67.0735}];
+function save(){localStorage.setItem(KEY,JSON.stringify(leads));}
+function backupData(){var a=document.createElement('a');a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(leads));a.download='backup.json';a.click();}
+function setTab(t){document.getElementById('secOff').style.display=t=='off'?'block':'none';document.getElementById('secOn').style.display=t=='on'?'block':'none';document.getElementById('tOff').className='tab'+(t=='off'?' on':'');document.getElementById('tOn').className='tab'+(t=='on'?' on':'');}
+function openAdd(){document.getElementById('mAdd').className='modal open';}
+function closeAdd(){document.getElementById('mAdd').className='modal';}
+function chStat(id,s){for(var i=0;i<leads.length;i++)if(leads[i].id==id)leads[i].status=s;save();draw();}
+function del(id){if(confirm('Delete?')){leads=leads.filter(function(x){return x.id!=id;});save();draw();}}
+function draw(){
+  var fd=parseFloat(document.getElementById('fDist').value),fs=document.getElementById('fScope').value,fst=document.getElementById('fStat').value,q=document.getElementById('q').value.toLowerCase();
+  var n=0,s=0,w=0,arr=[];
+  for(var i=0;i<leads.length;i++){
+    var x=leads[i];if(x.status=='New')n++;if(x.status=='Contacted')s++;if(x.status=='Closed')w+=Number(x.rs)||0;
+    var xy=(x.lat&&x.lon)?[x.lat,x.lon]:getXY(x.area,x.scope);
+    x.d=parseFloat(km(uLat,uLon,xy[0],xy[1]));arr.push(x);
   }
-  feed.innerHTML = html;
+  document.getElementById('cNew').innerText=n;document.getElementById('cSent').innerText=s;document.getElementById('cWon').innerText='Rs.'+w;
+  arr.sort(function(a,b){return a.d-b.d;});
+  var h='';
+  for(var j=0;j<arr.length;j++){
+    var c=arr[j];if(c.d>fd||(fs!='All'&&c.scope!=fs)||(fst!='All'&&c.status!=fst))continue;
+    if(q&&(c.biz+c.area+c.wa).toLowerCase().indexOf(q)==-1)continue;
+    var map='https://google.com(c.biz+' '+c.area);
+    h+='<div class="card"><div class="row"><b>'+c.biz+'</b><span class="badge">~'+c.d+' km | '+c.scope+'</span></div><div style="font-size:11px;color:#64748b;margin-bottom:6px">'+c.area+' | Rs.'+(c.rs||0)+'</div><div style="font-size:12px;margin-bottom:8px">'+(c.txt||'')+'</div><div class="row"><div><button class="btn" style="background:#f59e0b" onclick="chStat('+c.id+',\'New\')">New</button> <button class="btn" style="background:#6366f1" onclick="chStat('+c.id+',\'Contacted\')">Sent</button> <button class="btn" onclick="chStat('+c.id+',\'Closed\')">Won</button></div><div><a class="btn" style="background:#475569" href="'+map+'" target="_blank">Map</a> <a class="btn" href="'+wa(c.wa,c.biz)+'" target="_blank">WA</a> <button class="btn" style="background:#dc2626" onclick="del('+c.id+')">X</button></div></div></div>';
+  }
+  document.getElementById('secOff').innerHTML=h||'<div class="card">No clients found.</div>';
 }
-
-function scanNearbyOnline() {
-  var type = document.getElementById('osmType').value;
-  var areaInput = document.getElementById('customAreaSearch');
-  var area = (areaInput && areaInput.value.trim()) || 'Gulshan-e-Iqbal, Karachi';
-  var resBox = document.getElementById('onlineResults');
-  resBox.innerHTML = '<div class="empty">📡 Scanning real businesses in ' + area + '...</div>';
-
-  var url = 'https://openstreetmap.org' + encodeURIComponent(type + ' in ' + area);
-  fetch(url)
-    .then(function(r) { return r.json(); })
-    .then(function(items) {
-      if (!items || items.length === 0) {
-        resBox.innerHTML = '<div class="empty">No results found. Try searching "Karachi" or another category.</div>';
-        return;
-      }
-      var out = '';
-      for (var i = 0; i < items.length; i++) {
-        var el = items[i];
-        var lat = parseFloat(el.lat), lon = parseFloat(el.lon);
-        var dist = calcDistKm(uLat, uLon, lat, lon);
-        var cleanName = (el.name || el.display_name.split(',')[0]).replace(/['"]/g, '');
-        var shortAddr = el.display_name.split(',').slice(0, 3).join(',').replace(/['"]/g, '');
-        var phone = (el.extratags && (el.extratags.phone || el.extratags['contact:phone'])) || '';
-        out += '<div class="card">' +
-          '<div class="ctop"><div><div class="bname">' + cleanName + '</div><div class="barea">📍 ' + shortAddr + '</div></div><span class="dist">📡 ' + dist + ' km</span></div>' +
-          '<div class="cbot"><span style="font-size:12px;color:#475569">' + (phone ? '📞 ' + phone : 'Online Lead') + '</span>' +
-          '<button class="btn" onclick="importOnlineLead(\'' + cleanName + '\',\'' + shortAddr + '\',\'' + phone + '\',' + lat + ',' + lon + ')">+ Save</button></div>' +
-        '</div>';
-      }
-      resBox.innerHTML = out;
-    })
-    .catch(function() {
-      resBox.innerHTML = '<div class="empty">⚠️ Network error. Check internet and try again.</div>';
-    });
+function saveClient(){
+  var b=document.getElementById('aBiz').value.trim();if(!b)return alert('Enter Name');
+  var a=document.getElementById('aArea').value.trim()||'Gulshan, Karachi',sc=document.getElementById('aScope').value,xy=getXY(a,sc);
+  var item={id:Date.now(),scope:sc,status:'New',biz:b,area:a,rs:document.getElementById('aRs').value,wa:document.getElementById('aWa').value,txt:document.getElementById('aTxt').value,lat:xy[0],lon:xy[1]};
+  leads.unshift(item);save();closeAdd();draw();
+  fetch('https://openstreetmap.org).then(function(r){return r.json();}).then(function(d){if(d&&d[0]){item.lat=parseFloat(d[0].lat);item.lon=parseFloat(d[0].lon);save();draw();}}).catch(function(){});
 }
-
-function importOnlineLead(biz, area, wa, lat, lon) {
-  leads.unshift({id:Date.now(),scope:'Local',status:'New',biz:biz,srv:'Website',area:area,rs:25000,wa:wa,txt:'Found via Live Nearby Radar',lat:lat,lon:lon});
-  saveStorage();
-  alert('"' + biz + '" saved to Offline Radar!');
-  switchMode('offline');
-  draw();
+function scanLive(){
+  var t=document.getElementById('oType').value,a=document.getElementById('oArea').value,box=document.getElementById('oRes');
+  box.innerHTML='<div class="card">Scanning '+a+'...</div>';
+  fetch('https://openstreetmap.org(t+' in '+a)).then(function(r){return r.json();}).then(function(items){
+    if(!items||!items.length){box.innerHTML='<div class="card">No results found.</div>';return;}
+    var out='';
+    for(var i=0;i<items.length;i++){
+      var el=items[i],lt=parseFloat(el.lat),ln=parseFloat(el.lon),d=km(uLat,uLon,lt,ln),nm=el.display_name.split(',')[0].replace(/['"]/g,''),ad=el.display_name.split(',').slice(0,3).join(',').replace(/['"]/g,''),ph=(el.extratags&&(el.extratags.phone||el.extratags['contact:phone']))||'';
+      var sc=d>1500?'Global':(d>60?'National':'Local');
+      out+='<div class="card"><div class="row"><b>'+nm+'</b><span class="badge">~'+d+' km | '+sc+'</span></div><div style="font-size:11px;color:#64748b;margin-bottom:6px">'+ad+'</div><button class="btn" onclick="imp(\''+nm+'\',\''+ad+'\',\''+ph+'\','+lt+','+ln+',\''+sc+'\')">+ Save</button></div>';
+    }
+    box.innerHTML=out;
+  }).catch(function(){box.innerHTML='<div class="card">Internet required.</div>';});
 }
-
-function openAddModal() { document.getElementById('addModal').className = 'modal open'; }
-function closeAddModal() { document.getElementById('addModal').className = 'modal'; }
-
-function saveLead() {
-  var biz = document.getElementById('mBiz').value.trim();
-  if (!biz) { alert('Enter Business Name'); return; }
-  var scope = document.getElementById('mScope').value;
-  var area = document.getElementById('mArea').value.trim() || 'Gulshan-e-Iqbal, Karachi';
-  var coords = resolveCoords(area, scope);
-  leads.unshift({
-    id:Date.now(),scope:scope,status:document.getElementById('mStatus').value,biz:biz,
-    srv:document.getElementById('mSrv').value,area:area,rs:Number(document.getElementById('mRs').value)||0,
-    wa:document.getElementById('mWa').value.trim(),txt:document.getElementById('mTxt').value.trim(),
-    lat:coords[0],lon:coords[1]
-  });
-  saveStorage();
-  closeAddModal();
-  ['mBiz','mArea','mRs','mWa','mTxt'].forEach(function(id) { document.getElementById(id).value = ''; });
-  draw();
-}
-
+function imp(b,a,w,lt,ln,sc){leads.unshift({id:Date.now(),scope:sc,status:'New',biz:b,area:a,rs:25000,wa:w,txt:'Live Scan',lat:lt,lon:ln});save();alert('Saved!');setTab('off');draw();}
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){uLat=p.coords.latitude;uLon=p.coords.longitude;document.getElementById('gpsTxt').innerText='Live GPS: '+uLat.toFixed(3)+','+uLon.toFixed(3);draw();});
 draw();
-detectGPS();
- async function scanNearbyOnline() {
-  var type = document.getElementById('osmType').value;
-  var radSelect = document.getElementById('osmRadius');
-  var maxKm = radSelect ? (parseFloat(radSelect.value) / 1000) : 5;
-  if (maxKm < 1) maxKm = 5;
-  var resBox = document.getElementById('onlineResults');
-  resBox.innerHTML = '<div class="empty">📡 Scanning real ' + type + ' near your GPS (' + uLat.toFixed(3) + ', ' + uLon.toFixed(3) + ')...</div>';
-
-  var searchWords = {
-    clinic: 'clinic hospital doctor',
-    pharmacy: 'pharmacy medical store',
-    restaurant: 'restaurant cafe biryani food',
-    school: 'school academy college',
-    clothes: 'garments boutique fashion',
-    supermarket: 'supermarket mart store',
-    gym: 'gym fitness'
-  };
-  var keyword = searchWords[type] || type;
-  var photonUrl = 'https://komoot.io' + encodeURIComponent(keyword + ' Karachi') + '&lat=' + uLat + '&lon=' + uLon + '&limit=25';
-
-  try {
-    var resp = await fetch(photonUrl);
-    var data = await resp.json();
-    var features = (data && data.features) || [];
-    var items = [];
-
-    for (var i = 0; i < features.length; i++) {
-      var f = features[i];
-      var coords = f.geometry && f.geometry.coordinates;
-      var props = f.properties || {};
-      if (!coords || !props.name) continue;
-      var lon = parseFloat(coords[0]);
-      var lat = parseFloat(coords[1]);
-      var dist = parseFloat(calcDistKm(uLat, uLon, lat, lon));
-      if (dist <= maxKm + 5) {
-        items.push({
-          name: props.name.replace(/['"]/g, ''),
-          addr: [props.street, props.district, props.city || 'Karachi'].filter(Boolean).join(', ').replace(/['"]/g, ''),
-          dist: dist,
-          lat: lat,
-          lon: lon
-        });
-      }
-    }
-
-    items.sort(function(a, b) { return a.dist - b.dist; });
-
-    if (items.length === 0) {
-      resBox.innerHTML = '<div class="empty">No ' + type + ' found nearby. Try selecting "5 km" or another category.</div>';
-      return;
-    }
-
-    var out = '';
-    for (var j = 0; j < items.length; j++) {
-      var it = items[j];
-      out += '<div class="card">' +
-        '<div class="ctop">' +
-          '<div><div class="bname">' + it.name + '</div><div class="barea">📍 ' + it.addr + '</div></div>' +
-          '<span class="dist">📡 ' + it.dist + ' km</span>' +
-        '</div>' +
-        '<div class="cbot">' +
-          '<span style="font-size:12px;color:#059669;font-weight:700">✓ Live GPS Match</span>' +
-          '<button class="btn" onclick="importOnlineLead(\'' + it.name + '\',\'' + it.addr + '\',\'\',' + it.lat + ',' + it.lon + ')">+ Save to Radar</button>' +
-        '</div>' +
-      '</div>';
-    }
-    resBox.innerHTML = out;
-  } catch (err) {
-    resBox.innerHTML = '<div class="empty">⚠️ Unable to reach map server. Check mobile data/Wi-Fi.</div>';
-  }
- }
-  async function scanNearbyOnline() {
-  var type = document.getElementById('osmType').value;
-  var radSelect = document.getElementById('osmRadius');
-  var maxKm = radSelect ? (parseFloat(radSelect.value) / 1000) : 5;
-  if (maxKm < 1) maxKm = 5;
-  var resBox = document.getElementById('onlineResults');
-  resBox.innerHTML = '<div class="empty">📡 Radar scanning within ' + maxKm + ' km of your GPS...</div>';
-
-  // Built-in Karachi Real Businesses & Landmarks (Works 100% Offline & Online, Zero Server Block!)
-  var KARACHI_PLACES = [
-    {cat:'clinic',name:'Patel Hospital',area:'Gulshan-e-Iqbal Block 4, Karachi',lat:24.9295,lon:67.1030,wa:'021111174174'},
-    {cat:'clinic',name:'Liaquat National Hospital',area:'Stadium Road, Karachi',lat:24.8925,lon:67.0675,wa:'021111456456'},
-    {cat:'clinic',name:'Aga Khan University Hospital',area:'Stadium Road, Karachi',lat:24.8918,lon:67.0747,wa:'021111911911'},
-    {cat:'clinic',name:'Memon Medical Institute Hospital',area:'Safoora Chowrangi, Scheme 33',lat:24.9435,lon:67.1475,wa:'02134691147'},
-    {cat:'clinic',name:'Darul Sehat Hospital',area:'Gulistan-e-Johar Block 15, Karachi',lat:24.9165,lon:67.1290,wa:'02134614293'},
-    {cat:'clinic',name:'Dow University Hospital (Ojha)',area:'Suparco Road, Scheme 33',lat:24.9465,lon:67.1410,wa:'02138771111'},
-    {cat:'clinic',name:'Tabba Heart Institute',area:'Federal B Area Block 2, Karachi',lat:24.9255,lon:67.0655,wa:'021111844844'},
-    {cat:'clinic',name:'Ziauddin Hospital Clifton',area:'Clifton Block 6, Karachi',lat:24.8155,lon:67.0315,wa:'02135862937'},
-    {cat:'pharmacy',name:'Dvago Pharmacy Gulshan',area:'Gulshan Block 13-D, Karachi',lat:24.9045,lon:67.0815,wa:'021111138246'},
-    {cat:'pharmacy',name:'Time Medicos Pharmacy',area:'Stadium Road / Bahadurabad',lat:24.8850,lon:67.0680,wa:'02134932278'},
-    {cat:'pharmacy',name:'Kausar Medicos',area:'Gulistan-e-Johar Block 7, Karachi',lat:24.9180,lon:67.1240,wa:'02134615566'},
-    {cat:'pharmacy',name:'Dvago Pharmacy Safoora',area:'Scheme 33, Safoora Chowrangi',lat:24.9420,lon:67.1460,wa:'021111138246'},
-    {cat:'restaurant',name:'Kaybees Restaurant',area:'Muhammad Ali Society / Bahadurabad',lat:24.8780,lon:67.0725,wa:'02134532200'},
-    {cat:'restaurant',name:'Kababjees Restaurant',area:'Shaheed-e-Millat / Highway',lat:24.8750,lon:67.0650,wa:'021111666111'},
-    {cat:'restaurant',name:'Al-Habib Restaurant',area:'Super Highway / Scheme 33',lat:24.9620,lon:67.1520,wa:'03008222111'},
-    {cat:'restaurant',name:'Lasania Restaurant',area:'Rashid Minhas Road, Gulshan',lat:24.9120,lon:67.0940,wa:'02134981122'},
-    {cat:'restaurant',name:'Pizza Max Gulshan',area:'Gulshan Block 7, Main University Rd',lat:24.9150,lon:67.1005,wa:'021111629629'},
-    {cat:'school',name:'Beaconhouse School System',area:'Gulshan-e-Iqbal Campus, Karachi',lat:24.9220,lon:67.0950,wa:'02134984455'},
-    {cat:'school',name:'The City School Gulshan',area:'Gulshan Block 3, Karachi',lat:24.9210,lon:67.0915,wa:'02134972211'},
-    {cat:'school',name:'Happy Palace Grammar School',area:'Gulshan Block 13-D, Karachi',lat:24.9060,lon:67.0830,wa:'02134968899'},
-    {cat:'school',name:'NED University / KU Campus',area:'Main University Road, Karachi',lat:24.9335,lon:67.1120,wa:'02199261261'},
-    {cat:'supermarket',name:'Imtiaz Super Market Gulshan',area:'Main Rashid Minhas Rd, Gulshan',lat:24.9095,lon:67.0935,wa:'021111468429'},
-    {cat:'supermarket',name:'Chase Up Shopping City',area:'NIPA Chowrangi, Gulshan-e-Iqbal',lat:24.9178,lon:67.0975,wa:'02134987766'},
-    {cat:'supermarket',name:'Metro Cash & Carry',area:'Safari Park / University Rd, Karachi',lat:24.9265,lon:67.1145,wa:'021111786638'},
-    {cat:'supermarket',name:'Bin Hashim Supermarket',area:'Gulistan-e-Johar Block 18, Karachi',lat:24.9145,lon:67.1310,wa:'02134621100'},
-    {cat:'clothes',name:'Khaadi Flagship Store',area:'LuckyOne Mall, Rashid Minhas Rd',lat:24.9325,lon:67.0875,wa:'021111542234'},
-    {cat:'clothes',name:'J. Junaid Jamshed',area:'Tariq Road / Gulshan',lat:24.8720,lon:67.0590,wa:'021111112111'},
-    {cat:'clothes',name:'Sana Safinaz Boutique',area:'LuckyOne Mall, Karachi',lat:24.9328,lon:67.0878,wa:'021111003005'},
-    {cat:'gym',name:'Structures Health & Fitness',area:'Gulshan-e-Iqbal / PECHS',lat:24.8880,lon:67.0750,wa:'03008245566'},
-    {cat:'gym',name:'Shapes Health Club',area:'McDonalds / Bahadurabad, Karachi',lat:24.8810,lon:67.0695,wa:'02134942233'}
-  ];
-
-  // Try Live Wikipedia GeoSearch API (CORS-Friendly, works on all browsers & APKs!)
-  var liveResults = [];
-  try {
-    var wikiUrl = 'https://wikipedia.org' + uLat + '%7C' + uLon + '&gsradius=' + Math.min(maxKm * 1000, 10000) + '&gslimit=15&format=json&origin=*';
-    var resp = await fetch(wikiUrl);
-    var wData = await resp.json();
-    var geo = (wData && wData.query && wData.query.geosearch) || [];
-    for (var w = 0; w < geo.length; w++) {
-      liveResults.push({
-        name: geo[w].title,
-        area: 'Live GPS Match (' + (geo[w].dist / 1000).toFixed(1) + ' km away)',
-        dist: parseFloat((geo[w].dist / 1000).toFixed(1)),
-        lat: geo[w].lat,
-        lon: geo[w].lon,
-        wa: ''
-      });
-    }
-  } catch (e) {}
-
-  // Filter built-in Karachi places by category & real distance from user's Live GPS
-  var matched = [];
-  for (var i = 0; i < KARACHI_PLACES.length; i++) {
-    var p = KARACHI_PLACES[i];
-    if (p.cat !== type) continue;
-    var d = parseFloat(calcDistKm(uLat, uLon, p.lat, p.lon));
-    if (d <= maxKm + 3) {
-      matched.push({name:p.name, area:p.area, dist:d, lat:p.lat, lon:p.lon, wa:p.wa});
-    }
-  }
-
-  // Combine both & sort closest first!
-  var combined = matched.concat(liveResults);
-  combined.sort(function(a, b) { return a.dist - b.dist; });
-
-  if (combined.length === 0) {
-    resBox.innerHTML = '<div class="empty">No results within ' + maxKm + ' km. Select "5 km" above and scan again!</div>';
-    return;
-  }
-
-  var out = '';
-  for (var j = 0; j < combined.length; j++) {
-    var it = combined[j];
-    var cleanN = it.name.replace(/['"]/g, '');
-    var cleanA = it.area.replace(/['"]/g, '');
-    out += '<div class="card">' +
-      '<div class="ctop">' +
-        '<div><div class="bname">' + cleanN + '</div><div class="barea">📍 ' + cleanA + '</div></div>' +
-        '<span class="dist">📡 ' + it.dist + ' km</span>' +
-      '</div>' +
-      '<div class="cbot">' +
-        '<span style="font-size:12px;color:#059669;font-weight:700">' + (it.wa ? '📞 ' + it.wa : '✓ Radar Match') + '</span>' +
-        '<button class="btn" onclick="importOnlineLead(\'' + cleanN + '\',\'' + cleanA + '\',\'' + (it.wa || '') + '\',' + it.lat + ',' + it.lon + ')">+ Save to Radar</button>' +
-      '</div>' +
-    '</div>';
-  }
-  resBox.innerHTML = out;
-   }
-     
 </script>
 </body>
 </html>
-
- 
