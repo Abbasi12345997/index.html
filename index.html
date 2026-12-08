@@ -2,40 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ClientRadar Pro</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f1f5f9;color:#0f172a;padding-bottom:70px}
-header{background:#0f172a;color:#fff;padding:15px;border-radius:0 0 20px 20px}
+header{background:#0f172a;color:#fff;padding:15px;border-radius:0 0 20px 20px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
-.pill{background:#10b981;color:#fff;border:none;padding:6px 10px;border-radius:15px;font-size:11px;font-weight:700}
+.pill{background:#10b981;color:#fff;border:none;padding:7px 11px;border-radius:15px;font-size:11px;font-weight:700;cursor:pointer}
+.pill:active{opacity:.8;transform:scale(.97)}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
-.box{background:rgba(255,255,255,.1);padding:8px;border-radius:8px;font-size:12px}
-input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 15px 0}
-.tab{padding:9px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:12px}
+.box{background:rgba(255,255,255,.1);padding:8px;border-radius:8px;font-size:12px;text-align:center}
+input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#fff;color:#0f172a}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 15px 0}
+.tab{padding:10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:12px;cursor:pointer}
 .tab.on{background:#064e3b;color:#fff;border-color:#064e3b}
 .feed{padding:12px 15px}
-.card{background:#fff;padding:13px;border-radius:12px;margin-bottom:10px;border:1px solid #e2e8f0}
-.badge{background:#ecfdf5;color:#059669;padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700}
-.btn{background:#10b981;color:#fff;border:none;padding:7px 11px;border-radius:7px;font-size:11px;font-weight:700;text-decoration:none;display:inline-block}
-.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);padding:15px;align-items:center;justify-content:center;z-index:99}
+.card{background:#fff;padding:14px;border-radius:12px;margin-bottom:10px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.badge{background:#ecfdf5;color:#059669;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.badge.blue{background:#eff6ff;color:#2563eb}
+.badge.amber{background:#fffbeb;color:#d97706}
+.btn{background:#10b981;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;display:inline-block;text-align:center;cursor:pointer}
+.btn:active{opacity:.85}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);padding:15px;align-items:center;justify-content:center;z-index:99}
 .modal.open{display:flex}
-.mbox{background:#fff;padding:15px;border-radius:12px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:8px}
-.empty{text-align:center;color:#64748b;padding:25px 10px;font-size:13px}
+.mbox{background:#fff;padding:16px;border-radius:14px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:9px}
+.empty{text-align:center;color:#64748b;padding:30px 10px;font-size:13px}
 </style>
 </head>
 <body>
 
 <header>
   <div class="row">
-    <b>ClientRadar PRO</b>
+    <b style="font-size:16px">ClientRadar PRO</b>
     <div>
-      <button class="pill" style="background:#0ea5e9" id="btnGps">GPS</button>
-      <button class="pill" style="background:#3b82f6" id="btnBak">Backup</button>
-      <button class="pill" id="btnAdd">+ Add</button>
+      <button type="button" class="pill" style="background:#0ea5e9" onclick="openModal('mGps')">GPS</button>
+      <button type="button" class="pill" style="background:#3b82f6" onclick="openBackup()">Backup</button>
+      <button type="button" class="pill" onclick="openModal('mAdd')">+ Add</button>
     </div>
   </div>
   <div style="font-size:11px;color:#6ee7b7;margin-bottom:8px" id="gpsTxt">Current: Gulshan-e-Iqbal, Karachi</div>
@@ -45,31 +49,31 @@ input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid 
     <div class="box">Won: <b id="cWon">0</b></div>
   </div>
   <div class="grid3">
-    <select id="fDist">
+    <select id="fDist" onchange="render()">
       <option value="9999">All Dist</option>
-      <option value="5">5 km</option>
-      <option value="15">15 km</option>
-      <option value="50">50 km</option>
+      <option value="5">Within 5 km</option>
+      <option value="15">Within 15 km</option>
+      <option value="50">Within 50 km</option>
     </select>
-    <select id="fScope">
+    <select id="fScope" onchange="render()">
       <option value="All">All Scope</option>
       <option value="Local">Local</option>
       <option value="National">National</option>
       <option value="Global">Global</option>
     </select>
-    <select id="fStat">
+    <select id="fStat" onchange="render()">
       <option value="All">All Status</option>
       <option value="New">New</option>
       <option value="Contacted">Contacted</option>
       <option value="Closed">Closed</option>
     </select>
   </div>
-  <input id="q" placeholder="Search name, area, phone...">
+  <input id="q" oninput="render()" placeholder="Search name, area, phone...">
 </header>
 
 <div class="tabs">
-  <button class="tab on" id="tOff">Offline Radar</button>
-  <button class="tab" id="tOn">Live Global Finder</button>
+  <button type="button" class="tab on" id="tOff" onclick="switchTab('off')">Offline Radar</button>
+  <button type="button" class="tab" id="tOn" onclick="switchTab('on')">Live Global Finder</button>
 </div>
 
 <div id="secOff" class="feed"></div>
@@ -88,29 +92,31 @@ input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid 
     </select>
     <input id="oArea" value="Karachi" placeholder="Area or City (e.g. Gulshan, Johar, DHA, Dubai)">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-      <button class="btn" id="btnScan">Instant Scan</button>
-      <button class="btn" style="background:#2563eb" id="btnMap">Google Maps</button>
+      <button type="button" class="btn" onclick="scanDir()">Instant Scan</button>
+      <button type="button" class="btn" style="background:#2563eb" onclick="openMaps()">Google Maps</button>
     </div>
   </div>
   <div id="oRes"></div>
 </div>
 
+<!-- Add Client Modal -->
 <div class="modal" id="mAdd">
   <div class="mbox">
-    <div class="row"><b>Add Client</b><b style="padding:2px 8px" id="xAdd">X</b></div>
+    <div class="row"><b>Add New Client</b><button type="button" class="pill" style="background:#ef4444" onclick="closeModal('mAdd')">X</button></div>
     <select id="aScope"><option value="Local">Local</option><option value="National">National</option><option value="Global">Global</option></select>
     <input id="aBiz" placeholder="Business Name *">
     <input id="aArea" placeholder="Area / City (e.g. Gulshan, MACHS, Johar)">
     <input id="aRs" type="number" placeholder="Budget PKR (e.g. 45000)">
     <input id="aWa" placeholder="WhatsApp (03001234567)">
-    <textarea id="aTxt" rows="2" placeholder="Notes / Service..."></textarea>
-    <button class="btn" id="btnSave">Save Client</button>
+    <textarea id="aTxt" rows="2" placeholder="Notes / Service needed..."></textarea>
+    <button type="button" class="btn" onclick="saveClient()">Save Client</button>
   </div>
 </div>
 
+<!-- GPS Modal -->
 <div class="modal" id="mGps">
   <div class="mbox">
-    <div class="row"><b>Select Your Area</b><b style="padding:2px 8px" id="xGps">X</b></div>
+    <div class="row"><b>Select Your Area</b><button type="button" class="pill" style="background:#ef4444" onclick="closeModal('mGps')">X</button></div>
     <select id="gSelect">
       <option value="24.9180|67.0970|Gulshan-e-Iqbal, Karachi">Gulshan-e-Iqbal, Karachi</option>
       <option value="24.9411|67.0994|Isfahani Rd / Scheme 33">Isfahani Rd / Scheme 33</option>
@@ -122,14 +128,27 @@ input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid 
       <option value="24.8550|67.0280|Saddar, Karachi">Saddar, Karachi</option>
       <option value="24.9370|67.0420|North Nazimabad">North Nazimabad</option>
     </select>
-    <button class="btn" id="btnSetGps">Set Location</button>
+    <button type="button" class="btn" onclick="setGps()">Set Location</button>
+  </div>
+</div>
+
+<!-- Backup Modal -->
+<div class="modal" id="mBak">
+  <div class="mbox">
+    <div class="row"><b>Backup & Restore Data</b><button type="button" class="pill" style="background:#ef4444" onclick="closeModal('mBak')">X</button></div>
+    <p style="font-size:11px;color:#475569">Android content:// mode mein data safe rakhne ke liye JSON copy karein ya paste karke Restore dabayein:</p>
+    <textarea id="bakTxt" rows="5" style="font-size:11px;font-family:monospace"></textarea>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button type="button" class="btn" style="background:#3b82f6" onclick="copyBak()">Copy Data</button>
+      <button type="button" class="btn" onclick="restoreBak()">Restore Data</button>
+    </div>
   </div>
 </div>
 
 <script>
-(function(){
-var KEY = 'clientradar_v9';
+var KEY = 'clientradar_v10';
 var uLat = 24.9180, uLon = 67.0970;
+var memStore = null;
 
 var LOCS = {
   'isfahani':[24.9411,67.0994], 'scheme 33':[24.9520,67.1450], 'gulshan':[24.9180,67.0970],
@@ -151,45 +170,3 @@ var DIR = [
   {cat:'Pharmacy', scope:'Local', biz:'Dvago Pharmacy', area:'Gulshan-e-Iqbal, Karachi', wa:'021111138246', lat:24.9175, lon:67.0985},
   {cat:'School', scope:'Local', biz:'The City School', area:'Gulshan-e-Iqbal, Karachi', wa:'02134987654', lat:24.9160, lon:67.0920},
   {cat:'Boutique', scope:'Local', biz:'Sana Safinaz Store', area:'Tariq Road, Karachi', wa:'02134551234', lat:24.8710, lon:67.0580},
-  {cat:'Salon', scope:'Local', biz:'Nabila Salon', area:'Clifton, Karachi', wa:'02135834567', lat:24.8140, lon:67.0300},
-  {cat:'Software', scope:'National', biz:'Systems Limited', area:'Lahore / Karachi', wa:'042111797836', lat:31.5204, lon:74.3587},
-  {cat:'Clinic', scope:'Global', biz:'Aster Clinic Business Bay', area:'Dubai, UAE', wa:'97144400500', lat:25.1860, lon:55.2750}
-];
-
-function getXY(a, s) {
-  if (!a) return [uLat, uLon];
-  var l = a.toLowerCase();
-  for (var k in LOCS) if (l.indexOf(k) > -1) return LOCS[k];
-  return s === 'National' ? [31.5204, 74.3587] : (s === 'Global' ? [25.2048, 55.2708] : [24.8607, 67.0011]);
-}
-
-function km(a, b, c, d) {
-  var R = 6371, x = (c - a) * Math.PI / 180, y = (d - b) * Math.PI / 180;
-  var z = Math.pow(Math.sin(x / 2), 2) + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.pow(Math.sin(y / 2), 2);
-  var r = R * 2 * Math.atan2(Math.sqrt(z), Math.sqrt(1 - z)) * 1.48;
-  return r < 10 ? r.toFixed(1) : Math.round(r);
-}
-
-function wa(p, n) {
-  if (!p) return '#';
-  var d = String(p).replace(/\D/g, '');
-  if (d.indexOf('03') === 0) d = '92' + d.slice(1);
-  return 'https://wa.me' + d + '?text=' + encodeURIComponent('Assalam-o-Alaikum ' + n);
-}
-
-var leads = [
-  {id:1, scope:'Local', status:'New', biz:'Kaybees MACHS', area:'MACHS, Karachi', rs:45000, wa:'03001234567', txt:'Video Ads', lat:24.8725, lon:67.0735}
-];
-try {
-  var s = JSON.parse(localStorage.getItem(KEY));
-  if (Array.isArray(s) && s.length) leads = s;
-} catch (e) {}
-
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(leads)); } catch (e) {}
-}
-
-function draw() {
-  var fd = parseFloat(document.getElementById('fDist').value);
-  var fs = document.getElementById('fScope').value;
-  var fst = document.getElementById('fStat').value;
