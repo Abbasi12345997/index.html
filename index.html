@@ -24,7 +24,7 @@ input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid 
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);padding:15px;align-items:center;justify-content:center;z-index:99}
 .modal.open{display:flex}
 .mbox{background:#fff;padding:15px;border-radius:12px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:8px}
-.empty{text-align:center;color:#64748b;padding:30px 10px;font-size:13px}
+.empty{text-align:center;color:#64748b;padding:30px 10px;font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -38,7 +38,7 @@ input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid 
       <button class="pill" onclick="openAdd()">+ Add</button>
     </div>
   </div>
-  <div style="font-size:11px;color:#6ee7b7;margin-bottom:8px" id="gpsTxt">GPS: Isfahani Rd, Karachi (Default)</div>
+  <div style="font-size:11px;color:#6ee7b7;margin-bottom:8px" id="gpsTxt">GPS: Gulistan-e-Johar / Isfahani Rd, Karachi</div>
   <div class="grid3">
     <div class="box">New: <b id="cNew">0</b></div>
     <div class="box">Sent: <b id="cSent">0</b></div>
@@ -83,10 +83,10 @@ input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid 
       <option value="school">Schools & Academies</option>
       <option value="clothes">Boutiques & Garments</option>
       <option value="beauty">Salons & Parlours</option>
-      <option value="it">Software & IT Offices</option>
+      <option value="bank">Banks & Offices</option>
     </select>
-    <input id="oArea" value="Gulshan-e-Iqbal, Karachi" placeholder="City or Area (e.g. Johar Karachi, Lahore, Dubai)">
-    <button class="btn" id="scanBtn" onclick="scanLive()">Scan Real Businesses</button>
+    <input id="oArea" value="Gulshan-e-Iqbal, Karachi" placeholder="Area or City (e.g. Johar, DHA, Lahore, Dubai)">
+    <button class="btn" id="scanBtn" onclick="scanLive()">Scan Real Businesses (5km Radius)</button>
   </div>
   <div id="oRes"></div>
 </div>
@@ -109,25 +109,28 @@ input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid 
 </div>
 
 <script>
-var KEY = 'clientradar_live_v5';
+var KEY = 'clientradar_live_v6';
 var uLat = 24.9411, uLon = 67.0994;
 
 var LOCS = {
   'isfahani':[24.9411,67.0994], 'scheme 33':[24.952,67.145], 'gulshan':[24.918,67.097],
-  '13-d':[24.904,67.079], 'johar':[24.916,67.126], 'machs':[24.8725,67.0735],
-  'kaybees':[24.872,67.074], 'bahadurabad':[24.8825,67.0685], 'pechs':[24.865,67.062],
-  'saddar':[24.855,67.028], 'clifton':[24.814,67.03], 'dha':[24.805,67.065],
-  'nazimabad':[24.937,67.042], 'korangi':[24.835,67.132], 'lahore':[31.52,74.358],
-  'islamabad':[33.684,73.048], 'dubai':[25.205,55.271], 'london':[51.507,-0.128]
+  '13-d':[24.904,67.079], 'johar':[24.916,67.126], 'gulistan':[24.916,67.126],
+  'machs':[24.8725,67.0735], 'kaybees':[24.872,67.074], 'bahadurabad':[24.8825,67.0685],
+  'pechs':[24.865,67.062], 'tariq road':[24.871,67.058], 'saddar':[24.855,67.028],
+  'clifton':[24.814,67.03], 'dha':[24.805,67.065], 'nazimabad':[24.937,67.042],
+  'north nazimabad':[24.945,67.045], 'korangi':[24.835,67.132], 'malir':[24.893,67.205],
+  'karachi':[24.8607,67.0011], 'lahore':[31.5204,74.3587], 'islamabad':[33.6844,73.0479],
+  'rawalpindi':[33.5651,73.0169], 'faisalabad':[31.4504,73.1350], 'multan':[30.1575,71.5249],
+  'dubai':[25.2048,55.2708], 'london':[51.5074,-0.1278], 'new york':[40.7128,-74.0060]
 };
 
 function getXY(a, s) {
-  if (!a) return [uLat + 0.01, uLon + 0.01];
+  if (!a) return [uLat, uLon];
   var l = a.toLowerCase();
   for (var k in LOCS) {
     if (l.indexOf(k) > -1) return LOCS[k];
   }
-  return s === 'National' ? [31.52, 74.358] : (s === 'Global' ? [25.205, 55.271] : [24.885, 67.065]);
+  return s === 'National' ? [31.5204, 74.3587] : (s === 'Global' ? [25.2048, 55.2708] : null);
 }
 
 function km(a, b, c, d) {
@@ -175,7 +178,7 @@ function getGPS() {
     document.getElementById('gpsTxt').innerText = 'GPS: Live (' + uLat.toFixed(4) + ', ' + uLon.toFixed(4) + ')';
     draw();
   }, function() {
-    document.getElementById('gpsTxt').innerText = 'GPS: Isfahani Rd, Karachi (Permission Denied)';
+    document.getElementById('gpsTxt').innerText = 'GPS: Johar / Isfahani Rd (Default)';
   });
 }
 
@@ -193,38 +196,22 @@ function setTab(t) {
   document.getElementById('tOn').className = 'tab' + (t === 'on' ? ' on' : '');
 }
 
-function openAdd() {
-  document.getElementById('mAdd').className = 'modal open';
-}
-
-function closeAdd() {
-  document.getElementById('mAdd').className = 'modal';
-}
+function openAdd() { document.getElementById('mAdd').className = 'modal open'; }
+function closeAdd() { document.getElementById('mAdd').className = 'modal'; }
 
 function saveClient() {
   var biz = document.getElementById('aBiz').value.trim();
-  if (!biz) {
-    alert('Business Name likhna zaroori hai!');
-    return;
-  }
+  if (!biz) { alert('Business Name likhna zaroori hai!'); return; }
   var scope = document.getElementById('aScope').value;
   var area = document.getElementById('aArea').value.trim() || 'Karachi';
   var rs = document.getElementById('aRs').value || 0;
   var waNum = document.getElementById('aWa').value.trim();
   var txt = document.getElementById('aTxt').value.trim();
-  var xy = getXY(area, scope);
+  var xy = getXY(area, scope) || [uLat, uLon];
 
   leads.unshift({
-    id: Date.now(),
-    scope: scope,
-    status: 'New',
-    biz: biz,
-    area: area,
-    rs: rs,
-    wa: waNum,
-    txt: txt,
-    lat: xy[0],
-    lon: xy[1]
+    id: Date.now(), scope: scope, status: 'New', biz: biz, area: area,
+    rs: rs, wa: waNum, txt: txt, lat: xy[0], lon: xy[1]
   });
 
   save();
@@ -243,15 +230,3 @@ function chStat(id, s) {
     if (leads[i].id === id) leads[i].status = s;
   }
   save();
-  draw();
-}
-
-function del(id) {
-  if (confirm('Kya aap is client ko delete karna chahte hain?')) {
-    leads = leads.filter(function(x) { return x.id !== id; });
-    save();
-    draw();
-  }
-}
-
-function draw() {
